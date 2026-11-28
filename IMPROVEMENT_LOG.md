@@ -1,5 +1,44 @@
 # Improvement log
 
+## v1.24 — 2026-11-29: the wait line follows the odds band, not a crack between two of its values (iteration 23)
+
+What changed, and why: the audit re-tested the settled questions first and found nothing to
+change there: growth has no signal (four ways), the shrinkage estimator stays rejected, the
+dead tokens stay out, and the clamp, dust and odds bands re-verify exactly (verdicts 107/80/11
+before this fix; smallest live mcap $48,331; the odds bands recomputed from the snapshot with
+the model's own isPreToken rule come out exactly: (160, 108) = 0.675, (183, 113) = 0.6175,
+(139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124). It then checked the verdict
+thresholds the way the v1.4 audit checked the 0.61 line — is the line in a genuine gap between
+bands, or does it cut between two values of the same class? The $30 gas line is clean (the
+most expensive farm at or under it costs $22, the cheapest above it $34 — no row sits near
+the line), and the 0.61 line is clean (it sits in the genuine gap (0.4532, 0.6175)). The 0.21
+line is not: it cuts between the two bottom-band values, 0.2086 (3 years or more, 11 board
+rows, all "Wait") and 0.2124 (no listing date, 7 board rows, all "Farm small"). Those two odds
+are statistically indistinguishable — two-proportion z = 0.08, two-sided p ≈ 0.94, and their
+95% Wilson intervals (0.15–0.28 and 0.15–0.30) overlap almost entirely — while both sit far
+from the coin-flip band (no-date vs 2–3 years: z = −4.0). So the board told readers to farm
+seven protocols at 21% launch odds and to wait on eleven at 21% odds, on a 0.0038 difference
+that is noise. The same crack wrote a second false sentence: all seven no-date rows carried
+"launch odds 0.2124 are a coin flip" — 0.2124 is a long shot, not a coin flip (0.4532 is).
+The wait line is now 0.30: any line in (0.2124, 0.4532) gives the same 198 calls, and 0.30 is
+a round number in that interval, so the verdict follows the band, not the exact line — the
+code comment, the dashboard methodology and the README all state the interval argument, so a
+reader can check it. The seven rows now wait with the 6-step monitoring plan (re-check
+2027-02-14); the "coin flip" sentence now reaches exactly the 24 rows of the 0.4532 band,
+and a code comment says so. No formula changed: the ranking and every implied value are
+identical to v1.19–v1.23 (198 rows, same top 10); only the farm calls move, 107/80/11 →
+107/73/18. Shots 1 and 2 are byte-identical after re-shoot; shot 3 re-rendered (142,001
+bytes — Lightning Network and Noble flip to Wait in the watchlist view). Verified in the
+rendered page with no console errors: Noble's detail view shows Wait with the 6-step
+monitoring plan and the re-check date, and the watchlist view shows both rows as Wait.
+Dossier 621,690 bytes (cap 4 MiB), text 32,963 bytes. Gate 7/7 locally.
+
+Audit effect (judge criteria): criterion 3, 9 stays 9 — the farm call no longer splits two
+indistinguishable bands, and the seven rows' plans now agree with their verdict (a
+monitoring plan instead of a farm that contradicts 21% odds); criterion 1, 9 stays 9 — the
+dossier no longer calls 0.2124 odds "a coin flip". This is the 2nd improvement since v1.22 —
+the playbook's submit point (3–5 improvements) is not reached yet.
+
 ## v1.23 — 2026-11-29: a global row's detail view shows the peers its multiple comes from (iteration 22)
 
 What changed, and why: the audit re-tested the settled questions first and found
@@ -47,6 +86,8 @@ band (0.2124; 7 board rows, all "Farm small") from the 3-years-or-more band
 (0.2086; 11 rows, all "Wait"), although the two odds are statistically
 indistinguishable (two-proportion z = 0.076). The 0.21 line sits between two bands
 0.0038 apart and flips the verdict on noise.
+
+## v1.22 — 2026-11-29: held-out evidence stated on the model's own comparables (iteration 21)
 
 What changed, and why: the audit re-tested the settled questions first and found
 nothing to change: growth has no signal (re-confirmed three ways below), the

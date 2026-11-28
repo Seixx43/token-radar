@@ -549,14 +549,21 @@ export type FarmVerdict = 'Worth farming' | 'Farm small' | 'Wait';
 
 /**
  * One protocol's farm verdict, from the model's own numbers: the launch odds and the gas the
- * whole farm costs. The thresholds split the fitted odds bands (the top two bands sit at
- * 0.61 and above, the bottom band at 0.21): high odds and cheap gas earn a full position; high
- * odds on an expensive chain earn a small one; middling odds earn a small one; low odds earn
- * a wait, whatever the cost — a launch that likely never comes is not a farm. The capital is a
- * deposit, not a cost, so the verdict prices the gas, which is what the farmer actually spends.
+ * whole farm costs. The thresholds split the fitted odds bands by class, not by value: the top
+ * two bands sit at 0.61 and above, the coin-flip band at 0.45, and the bottom band at 0.21.
+ * The bottom band is one class, not two — the 3-years-or-more band (0.2086, 34 of 163) and the
+ * no-listing-date band (0.2124, 24 of 113) are statistically indistinguishable (two-proportion
+ * z = 0.08, and their 95% intervals, 0.15–0.28 and 0.15–0.30, overlap almost entirely), while
+ * both sit far from the coin-flip band (z = −4.0). So the wait line must not cut between them:
+ * any line in (0.2124, 0.4532) gives the same 198 calls, and 0.30 is a round number in that
+ * interval — the verdict follows the band, not the exact line. High odds and cheap gas earn a
+ * full position; high odds on an expensive chain earn a small one; middling odds earn a small
+ * one; low odds earn a wait, whatever the cost — a launch that likely never comes is not a
+ * farm. The capital is a deposit, not a cost, so the verdict prices the gas, which is what the
+ * farmer actually spends.
  */
 export function verdictFor(odds: number, totalGas: number): FarmVerdict {
-  if (odds <= 0.21) return 'Wait';
+  if (odds <= 0.30) return 'Wait';
   if (odds >= 0.61 && totalGas <= 30) return 'Worth farming';
   return 'Farm small';
 }
@@ -593,6 +600,9 @@ export function farmSteps(
   const action = actionFor(p, capital, chain);
   const verdict = verdictFor(odds, totalGas);
   const value = usdShort(implied);
+  // The "coin flip" branch below is exactly the 0.4532 band: the bottom band (0.2086/0.2124)
+  // waits, and the top bands (0.6175/0.675) take the expensive-gas branch, so no other odds
+  // value can reach it. Calling 0.2124 a coin flip was the old threshold's second defect.
   const verdictText =
     verdict === 'Worth farming'
       ? `Verdict: worth farming — launch odds ${odds} and implied value ${value}, for about $${totalGas} of gas over ${hold} days. Farm it with $${capital} and hold the full ${hold} days.`

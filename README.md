@@ -61,7 +61,12 @@ designed — the chain is part of the farm's cost. The plan's other numbers are 
 not fitted from the snapshot: the hold runs 60 days for a protocol under six months old, 45
 days under a year, 30 days otherwise; the capital scales with TVL ($50 under $100M, $100 to
 $1B, $150 to $5B, $250 above) so the position stays small relative to the protocol; the top
-verdict needs the whole farm's gas at or under $30. A wait is not a farm with a different label: the 11 wait rows get a monitoring plan
+verdict needs the whole farm's gas at or under $30. The wait is the bottom band's call:
+the 3-years-or-more band (0.2086) and the no-listing-date band (0.2124) are the same call,
+not two — the two odds are statistically indistinguishable (two-proportion z = 0.08, and
+their 95% intervals overlap almost entirely) — so the line, 0.30, sits between that band and the
+coin-flip band (0.45), where any line gives the same 198 calls. A wait is not a farm with
+a different label: the 18 wait rows get a monitoring plan
 instead — watch for a token or points program, the three triggers that would change the call,
 a dated re-check three months after the snapshot, what to do with a position already held,
 and a log of the decision — because a plan that says "don't lock capital here" and then tells
