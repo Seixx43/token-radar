@@ -101,6 +101,10 @@
     record a token but a market cap of zero or less — dead tokens, Multichain among them — and
     a zero is not a market value. Counting them would drag the global median from 0.2460 to
     0.1857 and the Bridge median from 0.5567 to 0.0884 on the strength of tokens worth nothing.
+    Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
+    the 119 comparables are the live-token protocols outside the CEX category; counting the 9
+    exchanges with a recorded market cap as well would put the global median at 0.2138, not
+    0.2460.
     The multiple is clamped to 0.03–1.00, so no category's thin data can price a protocol at ten times
     its TVL. The launch odds are the share of the snapshot's protocols in the same age band that
     still record no token — the peers' record on whether a launch is still coming: under one year
@@ -168,8 +172,8 @@
   <section class="live" aria-label="Live-token protocols">
     <h2>Already trading: the live-token set</h2>
     <p>These protocols already have a token, so the board shows the market's own value for them, not
-    a model's. They are the comparables the multiples above are taken from — the 24 largest by
-    market cap.</p>
+    a model's. The multiples above are taken from all 119 live-token protocols outside the
+    exchanges, and this table shows the 24 largest of those by market cap.</p>
     <div class="tablewrap">
       <table id="live-table">
         <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th><th class="num">7d</th></tr></thead>

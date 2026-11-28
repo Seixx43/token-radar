@@ -1,5 +1,53 @@
 # Improvement log
 
+## v1.25 — 2026-11-29: the comparables' exchange exclusion is stated, and the live table is described as what it is (iteration 24)
+
+What changed, and why: the audit re-tested the settled questions first and found
+nothing to change there: growth has no signal (four ways), the shrinkage estimator stays
+rejected, the dead tokens stay out, and the clamp, dust and odds bands re-verify exactly
+(verdicts 107/73/18; smallest live mcap $48,331; 0 rows use a clamped multiple; the odds
+bands recomputed from the snapshot come out exactly; the multiples table reproduces
+exactly, 33 categories, 14 clamped labels; reader arithmetic from the displayed 4-decimal
+multiple and odds reproduces every implied value to the dollar, worst gap $0). It then
+applied the v1.10 principle — a stated set must be the set the page displays — to two
+places the previous audits never checked: the plan parameters and the live-token table.
+The plan parameters check out end to end: for all 180 farming rows, the verdict
+sentence's capital, hold and total gas match capitalFor(TVL), holdDaysFor(age) and
+weeklyGas × weeks + setup exactly, the deposit step states its own capital and setup gas,
+the weekly step its own weekly and total gas, and the hold step its own hold and weeks;
+the verdict rule is applied exactly to all 198 rows; "coin flip" reaches exactly the 24
+rows of the 0.4532 band; no Ethereum row earns the top verdict and the shortest Ethereum
+farm runs $34 of gas while the same shortest farm on a cheap chain costs $9–$18; the 18
+wait rows all carry the 6-step monitoring plan with the 2027-02-14 re-check; 7 rows are
+integrity-flagged. The live table fails. The dashboard said the table shows "the 24
+largest by market cap" and that "they are the comparables the multiples above are taken
+from". Neither is true: 6 of the 24 largest live-token protocols are exchanges — OKX
+(#2, $1.97B), Gate (#6), Nexo (#8), Backpack (#12), SwissBorg (#20), MEXC (#21) — so
+the table is the 24 largest outside the exchanges (its 24th row, Merlins Seal at $43.8M,
+against Chutes at $83.8M, the 24th largest overall); and the comparables number 119,
+not 24. The deeper defect sits behind it: the dossier states the comparable rule as
+"only protocols whose recorded market cap is positive count" — in the methodology and in
+the README — but the model also excludes exchanges, and that exclusion is stated
+nowhere. A reader following the stated rule computes the global median over 128
+protocols and gets 0.2138, not the stated 0.2460. Both places now state the rule as the
+code runs it: exchanges are left out because an exchange's own token is not a launch
+candidate's peer, the 119 comparables are the live-token protocols outside the CEX
+category, and counting the 9 exchanges with a recorded market cap as well would put the
+global median at 0.2138; the live table is described as the 24 largest of those 119.
+The same sharpening went into the liveRows code comment. No formula changed: the board
+is identical to v1.19–v1.24 (198 rows, same top 10). Shot 1 is byte-identical after
+re-shoot; shots 2 and 3 re-rendered (159,013 and 142,004 bytes — content unchanged,
+rendering variance only). Verified in the rendered page with no console errors: the live
+paragraph states the 119 and the 24 largest of those, the methodology carries the 0.2138
+counterfactual, and the live table still shows 24 rows topped by Rain ($2.65B). Dossier
+622,060 bytes (cap 4 MiB), text 33,313 bytes. Gate 7/7 locally.
+
+Audit effect (judge criteria): criterion 2, 9 stays 9 — the model's comparable set is
+now stated as the set the model uses, with the checkable number that proves the
+exclusion matters; criterion 1, 9 stays 9 — the live table's description now matches
+the rows it shows. This is the 3rd improvement since v1.22 — the playbook's submit
+point (3–5 improvements) is reached.
+
 ## v1.24 — 2026-11-29: the wait line follows the odds band, not a crack between two of its values (iteration 23)
 
 What changed, and why: the audit re-tested the settled questions first and found nothing to

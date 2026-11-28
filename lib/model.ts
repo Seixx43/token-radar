@@ -717,7 +717,7 @@ export function categoryPeers(snapshot: Snapshot): Record<string, LiveRow[]> {
   return out;
 }
 
-/** The live-token protocols, by market cap, for the dashboard's Live token view. */
+/** The 24 largest live-token protocols outside the exchanges, by market cap, for the dashboard's Live token view — the largest of the same non-CEX set the multiples are taken from, not the snapshot's largest. */
 export function liveRows(snapshot: Snapshot): LiveRow[] {
   return snapshot.protocols
     .filter((p) => !isPreToken(p) && p.category !== 'CEX')

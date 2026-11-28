@@ -39,6 +39,10 @@ implied = TVL × multiple(category) × launch odds(age)
   live-token protocols is used instead (0.2460 here). Only protocols whose recorded market
   cap is positive count as comparables: 14 protocols record a token but a market cap of
   zero or less — dead tokens, Multichain among them — and a zero is not a market value.
+  Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
+  the 119 comparables are the live-token protocols outside the CEX category; counting the 9
+  exchanges with a recorded market cap as well would put the global median at 0.2138, not
+  0.2460.
   Every multiple is clamped to [0.03, 1.0].
   The same multiple applies to every protocol in a category; no protocol name is special-cased.
 - **launch odds(age)** — the share of the snapshot's protocols in the same age band that still
