@@ -220,9 +220,10 @@
        median is not the multiple the row states: for the top three rows, one
        peer at 2.9747 against a stated 0.246. */
     var peers = r.multiple_source === 'global' ? globalPeers() : ((R.peers && R.peers[r.category]) || []);
-    var peerRows = peers.length === 0
-      ? '<p>No live-token ' + esc(cat(r.category)) + ' protocol exists in the snapshot, so the global median is used.</p>'
-      : '<div class="tablewrap"><table><thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th></tr></thead><tbody>' +
+    /* The peer set is never empty, so there is no empty case to fall back to: a global
+       row shows all 119 live-token protocols, and a category row's category has at
+       least 5 live-token protocols by construction. */
+    var peerRows = '<div class="tablewrap"><table><thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th></tr></thead><tbody>' +
         peers.map(function (l) {
           return '<tr><td><span class="pname">' + esc(l.name) + '</span><br><span class="slug">' + esc(l.slug) + '</span></td>' +
             '<td class="num">' + usd(l.tvl_usd) + '</td>' +
@@ -274,13 +275,14 @@
   }).join('');
 
   /* ---------- multiples table ---------- */
-  /* A row with no live protocols shows the global median it actually uses, marked *
-     the way the board marks it: there is no category median to show for it, and an
-     unmarked 0.246 would read as one. */
+  /* A row with fewer than 5 live protocols shows the global median it actually uses,
+     marked * the way the board marks it: the category's own median is not the multiple
+     any board row uses (and where it is clamped it is neither the median nor the
+     multiple), so an unmarked number there would read as the multiple the rows use. */
   document.getElementById('mult-rows').innerHTML = R.multiples.map(function (m) {
     var used = m.live_n >= 5 ? 'category multiple' : 'too few live — global used instead';
     return '<tr><td>' + esc(m.category) + '</td><td class="num">' + m.live_n + '</td>' +
-      '<td class="num">' + exact(m.multiple) + (m.live_n === 0 ? '*' : '') + (m.clamped ? ' (clamped)' : '') + '</td><td>' + used + '</td></tr>';
+      '<td class="num">' + exact(m.multiple) + (m.live_n < 5 ? '*' : '') + (m.clamped ? ' (clamped)' : '') + '</td><td>' + used + '</td></tr>';
   }).join('') +
   '<tr><td><strong>All categories (global fallback)</strong></td><td class="num">' + R.global_live_n + '</td>' +
   '<td class="num"><strong>' + exact(R.global_multiple) + '</strong></td><td>used when a category has fewer than 5 live protocols</td></tr>';

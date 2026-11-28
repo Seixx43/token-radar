@@ -765,13 +765,22 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const live = liveRows(snapshot);
   const multiples = categoryMultiples(snapshot, model);
   const early = board.filter((r) => !snapshot.watchlist.includes(r.slug)).length;
-  /* The multiples table lists every category the board ranks: the board categories with no
-     live-token protocol at all would otherwise be absent from it, so a reader looking up
-     their multiple found only the global row. They are listed here with no live protocols
-     and the global multiple their rows actually use, marked * the way the board marks it;
-     the model's own byCategory map is untouched — this is the table's coverage, not the
-     comparables. */
-  const multiplesTable = [...multiples.byCategory.values()];
+  /* The multiples table shows the multiple the board uses for the category. A category
+     with fewer than 5 live-token protocols falls back to the global median, so its row
+     shows the global multiple, marked * the way the board marks it — showing the
+     category's own median there would list a number no board row uses (and, where the
+     median is clamped, a number that is neither the median nor the multiple: the table
+     used to show Risk Curators as 1 (clamped) while its 34 board rows, ranks 1–3
+     included, all read 0.246*). The board categories with no live-token protocol at
+     all would otherwise be absent from the table, so a reader looking up their
+     multiple found only the global row; they are listed here with no live protocols
+     and the global multiple their rows actually use. The model's own byCategory map
+     is untouched — this is the table's coverage, not the comparables. */
+  const multiplesTable = [...multiples.byCategory.values()].map((m) =>
+    m.live_n < model.min_live_for_category
+      ? { category: m.category, live_n: m.live_n, multiple: multiples.global.multiple, clamped: false }
+      : m,
+  );
   for (const category of [...new Set(board.map((r) => r.category ?? '(no category)'))].sort()) {
     if (!multiples.byCategory.has(category)) {
       multiplesTable.push({ category, live_n: 0, multiple: multiples.global.multiple, clamped: false });

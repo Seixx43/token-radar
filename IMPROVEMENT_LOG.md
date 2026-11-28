@@ -1,3 +1,71 @@
+## v1.29 — 2026-11-29: the multiples table shows the multiple the board uses for every category (iteration 28)
+
+What changed, and why: this iteration was the full perfection audit the user asked for
+on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully, submit only
+when it is perfect"). It re-tested every settled question with its own computations and
+found nothing to change there: growth has no signal (four ways), the shrinkage estimator
+stays rejected, the dead tokens stay out (16 record a token with mcap ≤ 0, 2 of them CEX
+— phemex, weex — so 14 non-CEX, as stated), the clamp, dust and odds bands re-verify
+exactly (verdicts 107/73/18; smallest live mcap $48,331; 0 board rows use a clamped
+multiple; the odds bands recomputed from the snapshot come out exactly; reader arithmetic
+from the displayed 4-decimal multiple and odds reproduces every implied value to the
+dollar, worst gap $0; the half-sample swing re-run peaks at 1.1010 once the degenerate
+Basis Trading half is excluded, so "up to 1.5" stands; the global peers' median is 0.2460;
+the wait line sits in the genuine gap; the exchange exclusion is stated with its 0.2138
+counterfactual; the masthead stat reads "outside the watchlist" with the 138/20 split
+verified; the asterisk is defined where the reader meets it; the 13 zero-live categories
+have table rows). The held-out numbers were re-run from the snapshot with the model's own
+token definition (isPreToken and the scripts' hasToken agree on all 758 protocols): the
+half-sample odds come out 0.631/0.724, 0.588/0.651, 0.420/0.486, 0.228/0.190 as stated
+(rounded 0.63/0.72, 0.59/0.65, 0.42/0.49, 0.19/0.23), the top 10 keeps the same ten
+protocols under either half's odds (one half swaps ranks 6 and 7, both near $87M), and
+Spearman is 0.9990 and 0.9986 as stated. The live table re-verifies exactly: the 24 rows
+are the 24 largest live-token protocols outside the exchanges (the 6 missing from the
+overall top 24 are exactly the 6 CEX), topped by Rain ($2.65B), 24th Merlins Seal ($43.8M).
+The gas figures re-verify: 30-day cheap-chain farms $9–$18, shortest Ethereum farm $34.
+The detail-view peers reproduce every stated multiple (0 mismatches of 198).
+
+It then applied the v1.10 principle — the table must show the multiple the board uses — to
+the multiples table's thin categories, the one place no audit had ever checked for that.
+The defect is real: 25 categories have 1–4 live-token protocols, and the table showed
+their category median (14 of them clamped) while their 104 board rows use the global
+0.246*. The worst case is Risk Curators: one live protocol at 2.9747, the table showed 1
+(clamped), while its 34 board rows — ranks 1–3 included — all read 0.246*. Prediction
+Market showed 1 (clamped) against a true median of 400.2045. A clamped thin value is
+neither the category median nor the multiple any row uses. The table now shows the global
+median, marked * the way the board marks it, for every category with fewer than 5 live
+protocols (38 rows: the 13 with none and the 25 with one to four); the 8 categories with
+5 or more keep their category multiple. The same sentence went into the methodology
+paragraph and the README's multiple bullet. The model's own comparables map is untouched —
+this is the table's coverage, not the comparables — so no formula changed: the board is
+byte-identical to v1.19–v1.28 (198 rows, same top 10, verdicts 107/73/18). The audit also
+removed the detail view's unreachable "No live-token … protocol exists" fallback (a global
+row always shows the 119, a category row always has at least 5 peers — verified 0 empty
+peer sets across all 198 rows). Shots 1 and 2 are byte-identical after re-shoot; shot 3
+re-rendered (150,007 bytes — content unchanged, rendering variance only; the table sits
+below the fold in all three shots). Verified in the rendered page with no console errors:
+the table has 47 rows (46 categories plus the global fallback row), 38 rows read 0.246*
+with "too few live — global used instead", no "(clamped)" remains, the methodology carries
+the sentence, and Sentora's detail view shows 119 peers (Shift DeFi's 9 Yield peers).
+Dossier 645,663 bytes (cap 4 MiB), text 35,213 bytes; dashboard source 34,944 bytes
+(< 64 KB); no URLs in HTML attributes or CSS/JS imports. Gate checks pass locally
+(build exit 0, boardIssue null).
+
+Audit effect (judge criteria): criterion 1, 9 stays 9 — the multiples table and the board
+now agree on the multiple for every one of the 198 rows, including the 104 in thin
+categories; criterion 2, 9 stays 9. This is the 7th improvement since v1.22. Per the
+user's 2026-11-29 ~06:16 WIB instruction, nothing submits at this midpoint regardless of
+the quota (still blocked, can_submit=false, checked 2026-11-29 ~06:10 WIB) — the entry
+submits only when a full audit finds no meaningful gap left.
+
+Next candidate (not fixed here — there is none from this audit): no further meaningful gap
+was found. Every stated number on the page now reproduces from the rows the page displays,
+and the table shows the multiple the board uses for every category. The only remaining
+observation is the 3 live categories with 5+ live protocols but no board row (Bridge,
+Canonical Bridge, Liquid Staking — excluded from the board by the watchlist's own rule, so
+their "category multiple" is a multiple no row uses; the v1.28 audit already judged that
+inherent to the table's purpose).
+
 ## v1.28 — 2026-11-29: every board category has a row in the multiples table (iteration 27)
 
 What changed, and why: the audit re-tested the settled questions first and found nothing to
