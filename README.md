@@ -95,8 +95,9 @@ splitting the snapshot's protocols in half, the launch-odds ordering held in bot
 0.19/0.23), with the fitted odds between the two half-sample estimates; and the category
 medians survive outliers — one live Basis Trading protocol records a ratio above 36, and the
 category's median is still 0.6544 — while the smallest categories' medians are noisy (their
-half-sample medians swing by up to 1.5), which is why a category with fewer than 5 live
-protocols falls back to the global median. And the ranking does not hang on the exact fitted
+half-sample medians swing by up to 1.5, counting a half only when it holds at least two
+protocols of the category — a single protocol's ratio is not a median), which is why a category
+with fewer than 5 live protocols falls back to the global median. And the ranking does not hang on the exact fitted
 odds: recomputing every implied value with the odds from either half-sample leaves the top 10
 the same ten protocols (one half-sample swaps ranks 6 and 7 — Bittensor dTAO and BitFi Basis, both near
 $87M; the other changes nothing), and the whole board's order correlates 0.999 with the fitted order (Spearman 0.9990

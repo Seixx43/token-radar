@@ -1,3 +1,94 @@
+## v1.32 — 2026-11-29: the half-sample median swing states its own rule (iteration 31)
+
+What changed, and why: this iteration was the fourth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 30's claims. It re-tested everything settled and found it all reproducing (see
+below), then found one real defect, in the same class as the two v1.31 fixes — a stated
+number that does not reproduce without an unstated qualification.
+
+The defect: "their half-sample medians swing by up to 1.5". Recomputing the swing with the
+dossier's own split procedure (hash split of the snapshot's protocols, per category per
+half): the peak is 35.5156, not ≤1.5 — a 1-protocol Basis Trading half whose median is the
+36.17 outlier itself (full median 0.6544, half n=1). Over the thin categories the peak is
+9.4552 (Token Locker, both halves n=1). The 1.1010 peak at Dexs that "up to 1.5" rounds up
+comes only after excluding the degenerate half — an exclusion the sentence never states,
+and one iteration 30 applied ad hoc to one category (Basis Trading halves with ≤3 values).
+The fix states a general rule instead of a category exclusion: a half counts only when it
+holds at least two protocols of the category — a single protocol's ratio is not a median.
+Under that rule, over ALL categories with no category exclusion, the peak is 1.1010 at
+Dexs (second: Cross Chain Bridge 0.9845), so "up to 1.5" stands as written. The sentence
+now reads "...swing by up to 1.5, counting a half only when it holds at least two
+protocols of the category — a single protocol's ratio is not a median..." in
+dashboard/index.html (the judged text) and README.md.
+
+Re-verified in the same audit, all with own computations (105 checks, 0 fails): the odds
+bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) = 0.4532,
+(163, 34) = 0.2086, (113, 24) = 0.2124; 758 protocols in total; the bottom two bands
+indistinguishable, two-proportion z = −0.076 pooled and unpooled); the comparables are 119
+with a global median of 0.2460 (sort-pick and quickselect agree, 0.245988); the
+counterfactuals stand (global median 0.1857 counting the 14 dead non-CEX tokens, 0.1725
+counting all 16, 0.2138 counting the 9 exchanges, Bridge 0.0884); the board rebuilds
+identically from an independent reimplementation of the rankable rule, the multiples, the
+odds and the verdicts (0 mismatches on all 198 rows; reader arithmetic from the displayed
+4-decimal multiple and odds reproduces every implied value to the dollar, worst gap $0;
+verdicts 107/73/18 with 0 mismatches; the wait line gives 18 Wait rows for any line in
+[0.2124, 0.4532), the 0.61 line in (0.4532, 0.6175], the gas $30 line in [22, 34)); the
+live table is exactly the top 24 of the 119 (Rain $2.65B, 24th Merlins Seal $43.8M, the 6
+missing from the overall top 24 exactly the 6 CEX: OKX, Gate, Nexo, Backpack, SwissBorg,
+MEXC); the masthead split is 138/20 with Sentora at $2.76B; the gas figures hold (30-day
+cheap-chain farms $9–$18, shortest Ethereum farm $34, 0 Ethereum rows earn the top
+verdict, every farm verdict text's gas and hold figures match recomputation); the 18 Wait
+rows all carry the 6-step monitoring plan with the 2027-02-14 re-check; the half-sample
+odds round to the stated 0.63/0.72, 0.59/0.65, 0.42/0.49, 0.19/0.23, the ordering holds in
+both halves and under a second (alphabetical) split, Spearman is 0.9990 and 0.9986 as
+stated (two procedures agree; one half swaps ranks 6 and 7, Bittensor dTAO and BitFi
+Basis, both near $87M; the other changes nothing); the growth rejection re-runs on the 119
+(r = −0.08, pooled within-category +0.04 under both the weighted-mean and Fisher-z
+procedures, OLS R² 0.09 with or without growth, beta −0.0033, t = −0.13 under both
+normal-equations and FWL procedures; the tokenization correlations by age band reproduce
+the stated −0.063/−0.007/−0.051/−0.062/+0.135 exactly under the model's own integer-day
+bands, 3/5 under fractional-year bands, confirming iteration 30's conclusion that the
+fractional-year script was the error); the detail-view peers reproduce every stated
+multiple (0 mismatches of 198; the global set is 119); the "coin flip" sentence reaches
+exactly the 24 rows of the 0.4532 band; the watchlist is 40/40 on the board with no
+watchlist row failing the rankable rule; there are no duplicate slugs, no null categories,
+no exchange-named comparable outside the CEX category (0); the multiples table census is
+13 zero-live + 25 thin + 8 fat, with 15 thin and 5 fat categories ranked — the
+methodology's "13 ... and the 15 ..." is literally correct under its scope (the
+categories the board ranks; the "including" is non-exhaustive); the top 10 are as stated
+(Sentora $419M, Steakhouse $418M, Gauntlet $240M, Veda $237M, USDD $160M, Bittensor dTAO
+$87M, BitFi Basis $87M, Nonce Capital $85M, Upshift $76M, OnRe $52M); 7 rows are
+integrity-flagged, the largest Shift DeFi at +4,448%.
+
+Observations recorded, not defects: 272 protocols record a token but carry no market-cap
+figure at all (gecko_id or symbol present, mcap null) — they are excluded from both the
+board and the comparables by the model's own definitions (not pre-token, no ratio to
+show), and no dossier sentence claims otherwise; the age correlation's leave-one-out range
+is −0.08 to +0.01 (dropping Rain moves it to +0.0109), so the −0.04 figure is fragile —
+but the number reproduces under both fractional-year and integer-day age, and the
+conclusion (age carries no signal) is unchanged either way; my first OLS implementation
+had a bug of its own (it read the wrong column of the inverted XtX for the standard
+errors, giving t = −0.03) — the stated t = −0.13 reproduces under the corrected
+normal-equations procedure and under FWL, which is why the audit computes every number
+two ways.
+
+No formula change: the board is byte-identical to v1.19–v1.31 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Dossier 645,729 B (text 36,182 B), dashboard source 35,913 B. Build
+exits 0, gate 7/7, 0 console errors. Rendered-DOM check: the new sentence renders in the
+methodology, the old unqualified sentence is gone, the multiples table is 47 rows, the
+board is 198 rows, the legend reads 122 of 198, and the Sentora detail shows its 3
+formula rows plus all 119 peers. Screenshots 1-board.png is byte-identical to v1.30;
+shots 2 and 3 re-rendered (2-detail 158,313 B md5 a71b04ed, 3-filtered 150,014 B md5
+0b6d384b) — content unchanged, the methodology is below the fold in all three shots.
+
+10 improvements since v1.22 (v1.23–v1.32). The submit point is reached, but per the
+user's 2026-11-29 ~06:16 WIB instruction the submit waits until the entry is perfect,
+and the quota is still blocked by the reputation cap (checked 2026-11-29 ~06:10 WIB).
+Iteration 30 found 2 real gaps and iteration 31 found 1, so the playbook no-gain count
+is 0 — the loop is converging but a full audit still finds things, so it continues.
+
 ## v1.31 — 2026-11-29: the dead-token count is qualified as non-exchange, and the growth effect size is stated honestly (iteration 30)
 
 What changed, and why: this iteration was the third independent confirmation audit the
