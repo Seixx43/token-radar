@@ -34,7 +34,7 @@
 // What radar-3 drops, and why (audit 2026-11-24, re-run 2026-11-29 on the model's own
 // comparables, held-out on the 119 live-token protocols, two seeds, two folds each): the
 // 7-day growth multiplier (growth correlates -0.08 with log(mcap/TVL) — the wrong sign, and
-// the term adds nothing held-out), the maturity bonus (age correlates -0.01 with
+// the term adds nothing held-out), the maturity bonus (age correlates -0.04 with
 // log(mcap/TVL), and its direction — older is worth more — is the opposite of what the
 // peers' token record says), and the per-chain bonus (correlation +0.01, no held-out gain).
 // A fitted log-linear regression was also tried and rejected: its coefficients flip sign
@@ -774,7 +774,11 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
      included, all read 0.246*). The board categories with no live-token protocol at
      all would otherwise be absent from the table, so a reader looking up their
      multiple found only the global row; they are listed here with no live protocols
-     and the global multiple their rows actually use. The model's own byCategory map
+     and the global multiple their rows actually use. The table also lists the
+     categories with live-token protocols but no board row at all (13 of them: 10
+     with fewer than 5 live, and Bridge, Canonical Bridge and Liquid Staking with
+     5 or more); their multiples no row uses, and the dashboard's 'Used as' column
+     says so instead of claiming a use. The model's own byCategory map
      is untouched — this is the table's coverage, not the comparables. */
   const multiplesTable = [...multiples.byCategory.values()].map((m) =>
     m.live_n < model.min_live_for_category

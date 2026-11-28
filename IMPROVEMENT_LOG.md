@@ -1,3 +1,92 @@
+## v1.30 — 2026-11-29: the multiples table says when a multiple is used by no row, and the age correlation is stated as computed (iteration 29)
+
+What changed, and why: this iteration was the independent confirmation audit the user
+asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully, submit
+only when it is perfect") — a re-audit from scratch with its own computations, not a repeat
+of iteration 28's claims. It re-tested everything settled and found it all reproducing:
+the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) =
+0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; 758 protocols in total); the comparables
+are 119 with a global median of 0.2460; the counterfactuals stand (dead tokens 16, 2 of
+them CEX, so 14 non-CEX; global median 0.1857 counting them, Bridge 0.0884, CEX 0.2138);
+the board rebuilds identically from an independent reimplementation of the rankable rule,
+the multiples, the odds and the verdicts (0 mismatches on all 198 rows; reader arithmetic
+from the displayed 4-decimal multiple and odds reproduces every implied value to the dollar,
+worst gap $0; 0 rows use a clamped multiple; verdicts 107/73/18 with 0 mismatches; the wait
+line gives 18 Wait rows for any line in 0.22–0.45; the "coin flip" sentence reaches exactly
+the 24 rows of the 0.4532 band); the live table is exactly the top 24 of the 119 (Rain
+$2.65B, 24th Merlins Seal $43.8M, the 6 missing from the overall top 24 exactly the 6 CEX);
+the masthead split is 138/20 with Sentora at $2.76B; the gas figures hold (30-day cheap-chain
+farms $9–$18, shortest Ethereum farm $34, 0 Ethereum rows earn the top verdict); the 18 Wait
+rows all carry the 6-step monitoring plan with the 2027-02-14 re-check; the half-sample odds
+come out 0.631/0.724, 0.588/0.651, 0.420/0.486, 0.228/0.190 as stated, the ordering holds in
+both halves, Spearman is 0.9990 and 0.9986 as stated (one half swaps ranks 6 and 7, both near
+$87M; the other changes nothing), and the half-sample median swing peaks at 1.1010 at Dexs
+once the degenerate Basis Trading half is excluded, so "up to 1.5" stands; the growth
+rejection re-runs on the 119 (r = −0.08, pooled within-category +0.04, OLS R² 0.09 with or
+without growth, beta −0.0033, a 50-point jump moving the value by about 0.2%); the
+tokenization correlations by age band reproduce the stated −0.063/−0.007/−0.051/−0.062/+0.135
+exactly under the model's own integer-day bands; the detail-view peers reproduce every stated
+multiple (0 mismatches of 198; the global set is 119); the watchlist is 40/40 on the board
+with no watchlist row failing the rankable rule; there are no duplicate slugs, no null
+categories, and no exchange-named comparable outside the CEX category (0), so "exchanges are
+left out" is exactly true.
+
+It then found two real defects. First, the one observation iteration 28 left open: the
+multiples table's "Used as" column claims a use for 13 rows that have none. The census:
+the table lists 46 categories — 33 the board ranks (13 with no live protocol, 15 with 1–4,
+5 with 5 or more) and 13 with live-token protocols but no board row at all (10 thin: AI
+Agents, Collateral Management, DOR, Decentralized AI, Launchpad, Liquid Restaking, NFT
+Marketplace, Options, Privacy, Token Locker; 3 fat: Bridge, Canonical Bridge, Liquid
+Staking). For those 13, the column said "category multiple" (the 3 fat rows) or "too few
+live — global used instead" (the 10 thin rows) — both describe a use that does not happen:
+no board row sits in those categories, so no row uses the multiple shown, whether it is the
+category median (Bridge 0.5567, Canonical Bridge 0.7464, Liquid Staking 0.0406) or the
+global fallback. That is not inherent to the table's purpose: the rows stay, with their
+numbers, and the column now says what is true — "no board row in this category" — computed
+from the board itself so it cannot go stale. The methodology paragraph and the README now
+say the table also lists those 13 categories and that their multiples no row uses. The
+table's numbers are unchanged; only the label was false.
+
+Second, a stated number that does not reproduce under the dossier's own procedure: the
+model comment and the README say age correlates −0.01 with log(mcap/TVL). Recomputing the
+Pearson correlation on the model's own 119 comparables — the same procedure the neighbouring
+numbers use (growth −0.08 and chains +0.01 both reproduce exactly) — gives −0.038, i.e.
+−0.04. No consistent procedure gives −0.01: the v1.3-era triple matches Pearson on the 128
+exactly (−0.15, 0.00, −0.02), and the only variant that yields −0.01 is Spearman on the
+119, which would give growth +0.01 and chains −0.02 instead of the stated −0.08 and +0.01.
+The figure is now −0.04 in both places. The conclusion is unchanged either way — age
+carries no signal, and the correlation is fragile (dropping the single highest-ratio
+protocol moves it to +0.01) — but the dossier now states the number its own procedure
+computes. (This figure lives in the README and the model comment, not in the dossier's
+text, which holds only the dashboard source; the "Used as" fix is in the dashboard source
+and so is in the text.)
+
+No formula changed: the board is byte-identical to v1.19–v1.29 (198 rows, same top 10,
+verdicts 107/73/18) — verified by the independent reconstruction, not assumed. Shot 1 and
+shot 2 are byte-identical after re-shoot; shot 3 re-rendered (150,014 bytes — content
+unchanged, rendering variance only; the multiples table sits below the fold in all three
+shots). Verified in the rendered page with no console errors: the table has 47 rows, the 13
+no-board rows read "no board row in this category" (Bridge 0.5567, Canonical Bridge 0.7464,
+Liquid Staking 0.0406 among them), the 38 starred rows still read 0.246*, the 5 fat rows
+with a board row still read "category multiple", no "(clamped)" remains, the methodology
+carries the new sentence, and Sentora's detail view shows 3 model rows + 119 peers.
+Dossier 646,378 bytes (cap 4 MiB), text 35,911 bytes; dashboard source 35,642 bytes
+(< 64 KB); no URLs in HTML attributes or CSS/JS imports. Gate checks pass locally
+(build exit 0, boardIssue null).
+
+Audit effect (judge criteria): criterion 1, 9 stays 9 — the table no longer claims a use
+for 13 multiples no row uses, and the dossier's last unreproducible number is corrected;
+criterion 2, 9 stays 9. This is the 8th improvement since v1.22. Per the user's
+2026-11-29 ~06:16 WIB instruction, nothing submits at this midpoint regardless of the
+quota (still blocked, can_submit=false, checked 2026-11-29 ~06:10 WIB) — the entry submits
+only when a full audit finds no meaningful gap left.
+
+Next candidate (not fixed here — there is none from this audit): no further meaningful gap
+was found. Every stated number on the page and in the dossier now reproduces from the
+model's own set under the procedure the dossier itself implies, and every table label now
+describes an actual use. If the next independent audit also finds nothing, that is the
+first of the playbook's 3 no-gain iterations toward the stop rule.
+
 ## v1.29 — 2026-11-29: the multiples table shows the multiple the board uses for every category (iteration 28)
 
 What changed, and why: this iteration was the full perfection audit the user asked for

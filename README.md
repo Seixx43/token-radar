@@ -39,7 +39,9 @@ implied = TVL × multiple(category) × launch odds(age)
   live-token protocols is used instead (0.2460 here). Rows using it are marked * in the
   board's Multiple column (122 of the 198 rows). The multiples table lists every category
   the board ranks, including the 13 with no live-token protocol at all and the 15 with
-  fewer than 5, shown with the global median, marked *. Only protocols whose recorded market
+  fewer than 5, shown with the global median, marked *. It also lists the 13 categories with
+  live-token protocols but no board row; their multiples no row uses, and the table says so.
+  Only protocols whose recorded market
   cap is positive count as comparables: 14 protocols record a token but a market cap of
   zero or less — dead tokens, Multichain among them — and a zero is not a market value.
   Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
@@ -83,7 +85,7 @@ Why the model has only these two terms: every term is fitted from the snapshot, 
 term that was tried and failed is left out. Tested held-out on the 119 live-token protocols
 (two seeds, two folds each), the 7-day growth multiplier, the maturity bonus and the per-chain
 bonus add nothing to the ranking — growth even correlates −0.08 with `log(mcap/TVL)`, the
-wrong sign, age correlates −0.01, chains +0.01 — and a fitted log-linear regression overfits
+wrong sign, age correlates −0.04, chains +0.01 — and a fitted log-linear regression overfits
 (its coefficients flip sign between folds). The category median alone ties every variant on
 rank correlation, so the model keeps the median and spends its one extra term on the launch
 odds, which the median cannot express. Both fitted terms were tested held-out the same way:

@@ -279,8 +279,16 @@
      marked * the way the board marks it: the category's own median is not the multiple
      any board row uses (and where it is clamped it is neither the median nor the
      multiple), so an unmarked number there would read as the multiple the rows use. */
+  /* A category with no board row has no row using its multiple, so the table says
+     so instead of claiming a use: 13 of the 46 categories have live-token
+     protocols but no board row (Bridge, Canonical Bridge and Liquid Staking
+     among them), and 'category multiple' or 'global used instead' would both
+     describe a use that does not happen. */
+  var boardCats = {};
+  R.rows.forEach(function (r) { if (r.category) boardCats[r.category] = true; });
   document.getElementById('mult-rows').innerHTML = R.multiples.map(function (m) {
-    var used = m.live_n >= 5 ? 'category multiple' : 'too few live — global used instead';
+    var used = !boardCats[m.category] ? 'no board row in this category'
+      : m.live_n >= 5 ? 'category multiple' : 'too few live — global used instead';
     return '<tr><td>' + esc(m.category) + '</td><td class="num">' + m.live_n + '</td>' +
       '<td class="num">' + exact(m.multiple) + (m.live_n < 5 ? '*' : '') + (m.clamped ? ' (clamped)' : '') + '</td><td>' + used + '</td></tr>';
   }).join('') +
