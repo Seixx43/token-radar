@@ -105,9 +105,11 @@
     the multiple their rows use. It also lists the 13 categories that have live-token protocols
     but no board row at all — their multiples no row uses, and the table says so in the 'Used as' column.
     Only protocols whose recorded market cap is positive count as comparables: 14 protocols
-    record a token but a market cap of zero or less — dead tokens, Multichain among them — and
-    a zero is not a market value. Counting them would drag the global median from 0.2460 to
-    0.1857 and the Bridge median from 0.5567 to 0.0884 on the strength of tokens worth nothing.
+    outside the exchanges record a token but a market cap of zero or less — dead tokens,
+    Multichain among them — and a zero is not a market value. (Two more dead tokens are
+    exchanges, phemex and weex, left out on that rule too.) Counting those 14 would drag the
+    global median from 0.2460 to 0.1857 and the Bridge median from 0.5567 to 0.0884 on the
+    strength of tokens worth nothing.
     Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
     the 119 comparables are the live-token protocols outside the CEX category; counting the 9
     exchanges with a recorded market cap as well would put the global median at 0.2138, not
@@ -144,8 +146,9 @@
     where the board stops. The 7-day TVL change and
     the chain count are shown on the board as facts, but they are not model inputs: tested three
     ways on the token-bearing protocols, neither moves the ranking — a fitted log-linear
-    regression (adding 7-day growth leaves R² at 0.09, and a 50-point jump in
-    7-day growth moves the value by about 0.2%), within-category correlations (pooled +0.04), and
+    regression (adding 7-day growth leaves R² at 0.09, and the fitted growth coefficient is
+    statistically indistinguishable from zero, t = −0.13), within-category correlations
+    (pooled +0.04), and
     growth against tokenization within every age band (all near zero). The board also flags its
     own shaky numbers: <span id="integrity-count"></span>, and each is marked on the board and
     in its detail view, because an implied value built on a TVL that just jumped or collapsed

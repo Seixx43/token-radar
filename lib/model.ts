@@ -233,11 +233,12 @@ function clampMultiple(raw: number, model: ModelConstants): number {
  * The multiples table: for every category with at least one live-token protocol, its median
  * mcap/TVL, clamped to the model's band; and the global median over all live-token protocols.
  * Live-token here means the snapshot records a token with a positive market cap; exchanges
- * are left out, as the Live token view leaves them out. Fourteen protocols record a token
- * but a market cap of zero or less — dead tokens, Multichain among them — and a zero is not
- * a market value, so they are not comparables: counting them would drag the global median
- * from 0.2460 to 0.1857 and the Bridge median from 0.5567 to 0.0884 on the strength of
- * tokens worth nothing.
+ * are left out, as the Live token view leaves them out. Fourteen protocols outside the
+ * exchanges record a token but a market cap of zero or less — dead tokens, Multichain among
+ * them — and a zero is not a market value, so they are not comparables (two more dead tokens
+ * are exchanges, phemex and weex, left out on that rule too): counting them would drag the
+ * global median from 0.2460 to 0.1857 and the Bridge median from 0.5567 to 0.0884 on the
+ * strength of tokens worth nothing.
  */
 export function categoryMultiples(snapshot: Snapshot, model: ModelConstants = MODEL): { byCategory: Map<string, CategoryMultiple>; global: CategoryMultiple } {
   const live = snapshot.protocols.filter((p) => p.mcap_usd !== null && p.mcap_usd > 0 && p.category !== 'CEX');

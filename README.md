@@ -42,8 +42,9 @@ implied = TVL × multiple(category) × launch odds(age)
   fewer than 5, shown with the global median, marked *. It also lists the 13 categories with
   live-token protocols but no board row; their multiples no row uses, and the table says so.
   Only protocols whose recorded market
-  cap is positive count as comparables: 14 protocols record a token but a market cap of
+  cap is positive count as comparables: 14 protocols outside the exchanges record a token but a market cap of
   zero or less — dead tokens, Multichain among them — and a zero is not a market value.
+  (Two more dead tokens are exchanges, phemex and weex, left out on that rule too.)
   Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
   the 119 comparables are the live-token protocols outside the CEX category; counting the 9
   exchanges with a recorded market cap as well would put the global median at 0.2138, not

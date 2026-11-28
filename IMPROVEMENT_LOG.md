@@ -1,3 +1,83 @@
+## v1.31 — 2026-11-29: the dead-token count is qualified as non-exchange, and the growth effect size is stated honestly (iteration 30)
+
+What changed, and why: this iteration was the third independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, not
+a repeat of iteration 29's claims. It re-tested everything settled and found it all
+reproducing: the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175,
+(139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; 758 protocols in total); the
+comparables are 119 with a global median of 0.2460; the counterfactuals stand (global
+median 0.1857 counting the dead tokens, Bridge 0.0884, CEX 0.2138); the board rebuilds
+identically from an independent reimplementation of the rankable rule, the multiples, the
+odds and the verdicts (0 mismatches on all 198 rows; reader arithmetic from the displayed
+4-decimal multiple and odds reproduces every implied value to the dollar, worst gap $0; 0
+rows use a clamped multiple; verdicts 107/73/18 with 0 mismatches; the wait line gives 18
+Wait rows for any line in 0.2124–0.4532); the live table is exactly the top 24 of the 119
+(Rain $2.65B, 24th Merlins Seal $43.8M, the 6 missing from the overall top 24 exactly the
+6 CEX); the masthead split is 138/20 with Sentora at $2.76B; the gas figures hold (30-day
+cheap-chain farms $9–$18, shortest Ethereum farm $34, 0 Ethereum rows earn the top
+verdict); the 18 Wait rows all carry the 6-step monitoring plan with the 2027-02-14
+re-check; the half-sample odds round to the stated 0.63/0.72, 0.59/0.65, 0.42/0.49,
+0.19/0.23, the ordering holds in both halves, Spearman is 0.9990 and 0.9986 as stated, and
+the half-sample median swing peaks at 1.1010 at Dexs once the degenerate Basis Trading
+half is excluded, so "up to 1.5" stands; the growth rejection re-runs on the 119
+(r = −0.08, pooled within-category +0.04, OLS R² 0.09 with or without growth, beta
+−0.0033); the tokenization correlations by age band reproduce the stated
+−0.063/−0.007/−0.051/−0.062/+0.135 exactly under the model's own integer-day bands (364 /
+729 / 1094 days) with change_7d nulls excluded — the variant sweep proved no other
+procedure gives those numbers, so iteration 29's fractional-year script was the error,
+not the dossier; the detail-view peers reproduce every stated multiple (0 mismatches of
+198; the global set is 119); the watchlist is 40/40 on the board with no watchlist row
+failing the rankable rule; there are no duplicate slugs, no null categories, and no
+exchange-named comparable outside the CEX category (0), so "exchanges are left out" is
+exactly true.
+
+It then found two real defects, both in the same class as every earlier fix — stated
+numbers that do not reproduce.
+
+First, the dead-token count "14" is unqualified. The snapshot has 16 protocols recording
+a token with a market cap of zero or less: 14 outside the exchanges and 2 exchanges
+(phemex, weex). The dossier said "14 protocols record a token but a market cap of zero or
+less" in `dashboard/index.html`, `README.md` and the `lib/model.ts` comment, unqualified,
+appearing before the exchange-exclusion sentence. A reader counting gets 16, and counting
+all 16 gives a global median of 0.1725, not the stated counterfactual 0.1857 — which is
+the median over 119 + 14. Iteration 29 knew the census (16 total, 2 of them CEX) and still
+did not notice the sentence was unqualified. The sentence now reads "14 protocols outside
+the exchanges record a token but a market cap of zero or less", with "(Two more dead
+tokens are exchanges, phemex and weex, left out on that rule too.)" and "Counting those 14
+would drag the global median from 0.2460 to 0.1857", in all three places. The census and
+the counterfactual are now both checkable from the sentence itself.
+
+Second, the growth effect size "a 50-point jump in 7-day growth moves the value by about
+0.2%" is wrong by a factor of 100 in the units. The OLS is log(mcap) on log(TVL) + growth
+on the 87 protocols with a listing date: beta = −0.0033 per percentage point, SE 0.0259,
+t = −0.13. A 50-point jump is 50 × (−0.0033) = −0.16 log units, i.e. about −15% on the
+fitted value, not 0.2%. The 0.2% came from multiplying by 0.5 instead of 50: iteration
+29's verification script printed exp(0.5 × −0.0033) − 1 = −0.165% and the v1.30 log
+accepted it, and the same error originated in v1.22's "about 1%" from beta −0.0283. In
+any case the effect is statistically indistinguishable from zero (t ≈ −0.13; on all 119
+the t is −0.71, also insignificant, and the 50-point point estimate there is −61% — the
+effect is unidentified either way, which is the point). The sentence now says the fitted
+growth coefficient is statistically indistinguishable from zero, t = −0.13. The R²
+evidence (0.09 with or without growth) stands, and the conclusion is unchanged — growth
+carries no signal — but the dossier no longer states a false effect size.
+
+No formula change: the board is byte-identical to v1.19–v1.30 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Dossier 646,519 B (text 36,057 B), dashboard source 35,788 B. Build
+exits 0, gate 7/7, 0 console errors. Rendered-DOM check: both fixed sentences render in
+the methodology, the old sentences are gone (the only "0.2%" left on the page are board
+data cells — 7-day change values of Decibel, Plasma Saving Vaults and Plasma One), the
+multiples table is 47 rows, the board is 198 rows, and the Sentora detail shows its 3
+formula rows plus all 119 peers. Screenshots 1 and 2 are byte-identical to v1.30; shot 3
+re-rendered (150,007 B, md5 002e572f) — content unchanged, the methodology is below the
+fold in all three shots.
+
+9 improvements since v1.22 (v1.23–v1.31). The submit point is reached, but per the
+user's 2026-11-29 ~06:16 WIB instruction the submit waits until the entry is perfect,
+and the quota is still blocked by the reputation cap (checked 2026-11-29 ~06:10 WIB).
+Iteration 29 found 2 real gaps and iteration 30 found 2, so the playbook no-gain count
+is 0 — the loop is converging but a full audit still finds things, so it continues.
+
 ## v1.30 — 2026-11-29: the multiples table says when a multiple is used by no row, and the age correlation is stated as computed (iteration 29)
 
 What changed, and why: this iteration was the independent confirmation audit the user
