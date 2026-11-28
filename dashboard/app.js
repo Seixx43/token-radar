@@ -274,10 +274,13 @@
   }).join('');
 
   /* ---------- multiples table ---------- */
+  /* A row with no live protocols shows the global median it actually uses, marked *
+     the way the board marks it: there is no category median to show for it, and an
+     unmarked 0.246 would read as one. */
   document.getElementById('mult-rows').innerHTML = R.multiples.map(function (m) {
     var used = m.live_n >= 5 ? 'category multiple' : 'too few live — global used instead';
     return '<tr><td>' + esc(m.category) + '</td><td class="num">' + m.live_n + '</td>' +
-      '<td class="num">' + exact(m.multiple) + (m.clamped ? ' (clamped)' : '') + '</td><td>' + used + '</td></tr>';
+      '<td class="num">' + exact(m.multiple) + (m.live_n === 0 ? '*' : '') + (m.clamped ? ' (clamped)' : '') + '</td><td>' + used + '</td></tr>';
   }).join('') +
   '<tr><td><strong>All categories (global fallback)</strong></td><td class="num">' + R.global_live_n + '</td>' +
   '<td class="num"><strong>' + exact(R.global_multiple) + '</strong></td><td>used when a category has fewer than 5 live protocols</td></tr>';

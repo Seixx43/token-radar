@@ -1,3 +1,59 @@
+## v1.28 — 2026-11-29: every board category has a row in the multiples table (iteration 27)
+
+What changed, and why: the audit re-tested the settled questions first and found nothing to
+change there: growth has no signal (four ways), the shrinkage estimator stays rejected, the
+dead tokens stay out, and the clamp, dust and odds bands re-verify exactly (verdicts
+107/73/18; smallest live mcap $48,331; 0 rows use a clamped multiple; the odds bands
+recomputed from the snapshot come out exactly; the multiples table reproduces exactly, 33
+categories, 0 live-count mismatches; reader arithmetic from the displayed 4-decimal multiple
+and odds reproduces every implied value to the dollar, worst gap $0; the half-sample swing
+re-run with the current comparables rule peaks at 1.1010 at Dexs once the degenerate Basis
+Trading half is excluded, so "up to 1.5" stands — the pre-v1.19 script peaks at 1.515 at
+Bridge only because it still counts the dead tokens v1.19 threw out, so the current-rule
+re-run is the one that counts; the global peers' median is 0.2460; the wait line sits in the
+genuine gap; the exchange exclusion is stated with its 0.2138 counterfactual; the masthead
+stat reads "outside the watchlist"; the asterisk is defined where the reader meets it).
+It then applied the v1.10 principle — a reader must be able to look up every number the
+board shows — to the multiples table, the one place no audit had ever checked for coverage.
+The defect is real: 13 of the board's 33 categories have no live-token protocol at all
+(Stablecoin Wrapper, CeDeFi, Farm, Anchor BTC, Decentralized BTC, Collateral Markets, OTC
+Marketplace, CDP Manager, Governance Incentives, Insurance, Uncollateralized Lending, Crypto
+Card Issuer, Interest Rate Derivatives — 18 board rows), and they were absent from the table
+entirely, so a reader looking up their multiple found only the global row. The census behind
+it: the snapshot has 53 categories; the table listed the 33 with a live protocol, of which 13
+have no board row at all (comparables with live protocols but no rankable row — inherent to
+the table's purpose); the 7 snapshot categories with neither a live protocol nor a board row
+appear nowhere on the page, so they stay out. The 13 are now listed with 0 live protocols and
+the global multiple their rows actually use, marked * the way the board marks it, and the
+"Used as" column says "too few live — global used instead". The same sentence went into the
+methodology paragraph and into the README's multiple bullet. The model's own comparables map
+is untouched — this is the table's coverage, not the comparables — so no formula changed: the
+board is byte-identical to v1.19–v1.27 (verified by diff, 198 rows, same top 10, verdicts
+107/73/18). Shots 1 and 2 are byte-identical after re-shoot; shot 3 re-rendered (150,014
+bytes — content unchanged, rendering variance only; the table sits below the fold in all
+three shots). Verified in the rendered page with no console errors: the table has 47 rows
+(46 categories plus the global fallback row), the 13 zero-live rows read 0.246* with "too few
+live — global used instead", the methodology carries the sentence, and the legend is present.
+Dossier 645,405 bytes (cap 4 MiB), text 34,848 bytes; dashboard source 34,681 bytes
+(< 64 KB); no URLs in HTML attributes or CSS/JS imports. Gate checks pass locally
+(build exit 0, boardIssue null).
+
+Audit effect (judge criteria): criterion 1, 9 stays 9 — every board category's multiple is
+now findable in the table that documents the multiples, with the mark that says it is the
+global fallback; criterion 2, 9 stays 9. This is the 6th improvement since v1.22 — the
+playbook's submit point (3–5) was already reached at v1.25, and the submit is still blocked
+by the reputation quota (can_submit=false, checked 2026-11-29 ~06:10 WIB), so v1.28 stays on
+GitHub with the rest until the quota recovers. Per the user's 2026-11-29 ~06:16 WIB
+instruction ("fix all the gaps first, check very carefully, submit only when it is
+perfect"), nothing submits at this midpoint regardless of the quota.
+
+Next candidate (not fixed here — there is none from this audit): no further meaningful gap
+was found — every stated number on the page now reproduces from the rows the page displays.
+The only remaining observation is a line of unreachable code in app.js (the "No live-token …
+protocol exists" fallback in the detail view, which can never render: global rows always
+show the 119, and category rows always have at least 5 peers) — dead code, not a
+reader-facing defect.
+
 ## v1.27 — 2026-11-29: the asterisk in the Multiple column is defined where the reader meets it (iteration 26)
 
 What changed, and why: the audit re-tested the settled questions first and found nothing to

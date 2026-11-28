@@ -765,7 +765,19 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const live = liveRows(snapshot);
   const multiples = categoryMultiples(snapshot, model);
   const early = board.filter((r) => !snapshot.watchlist.includes(r.slug)).length;
-  const multiplesTable = [...multiples.byCategory.values()].sort((a, b) => (a.category < b.category ? -1 : a.category > b.category ? 1 : 0));
+  /* The multiples table lists every category the board ranks: the board categories with no
+     live-token protocol at all would otherwise be absent from it, so a reader looking up
+     their multiple found only the global row. They are listed here with no live protocols
+     and the global multiple their rows actually use, marked * the way the board marks it;
+     the model's own byCategory map is untouched — this is the table's coverage, not the
+     comparables. */
+  const multiplesTable = [...multiples.byCategory.values()];
+  for (const category of [...new Set(board.map((r) => r.category ?? '(no category)'))].sort()) {
+    if (!multiples.byCategory.has(category)) {
+      multiplesTable.push({ category, live_n: 0, multiple: multiples.global.multiple, clamped: false });
+    }
+  }
+  multiplesTable.sort((a, b) => (a.category < b.category ? -1 : a.category > b.category ? 1 : 0));
   const radar: RadarData = {
     as_of: snapshot.as_of,
     source: snapshot.source,
