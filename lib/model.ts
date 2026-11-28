@@ -14,12 +14,12 @@
 //
 //   multiple(C) = median mcap_usd / tvl_usd over the live-token protocols of category C
 //                 (same median for every row of C; when C has fewer than 5 live-token
-//                 protocols, the median over ALL live-token protocols instead, ~0.186 here),
+//                 protocols, the median over ALL live-token protocols instead, ~0.2460 here),
 //                 clamped to [0.03, 1.0]
 //   odds(age)   = the share of the snapshot's protocols in the same age band that still
-//                 record no token (the peers' record: under 1 year 0.68, 1-2 years 0.62,
-//                 2-3 years 0.45, 3 years or more 0.21; no listing date counts as 3 years
-//                 or more, 0.21 — that band's own share is 0.21 too)
+//                 record no token (the peers' record: under 1 year 0.675, 1-2 years 0.6175,
+//                 2-3 years 0.4532, 3 years or more 0.2086; no listing date has its own
+//                 band, 0.2124 — the share of the 113 protocols with no listing date)
 //   implied     = max(1, round(tvl_usd x multiple(C) x odds(age)))
 //
 // The multiple is an estimate of the market cap a token would carry at launch if the protocol
@@ -281,9 +281,9 @@ export function multipleFor(
  * The launch-odds table, fitted from the snapshot itself: for each age band, the share of the
  * snapshot's protocols in that band that still record no token. The bands are the ones the
  * audit found (under 1 year, 1-2 years, 2-3 years, 3 years or more); a protocol with no
- * listing date gets the 3-years-or-more band's odds, because that band's own no-token share
- * is the same 0.21. The odds are rounded to two decimals so the table the dashboard shows is
- * the table the model uses.
+ * listing date gets its own band's odds (0.2124 — the share of the 113 protocols with no
+ * listing date that still record no token), not the oldest band's 0.2086. The odds are
+ * rounded to four decimals so the table the dashboard shows is the table the model uses.
  */
 export function launchOddsBands(snapshot: Snapshot): LaunchOddsBand[] {
   const bands: { band: string; max_days: number | null }[] = [
@@ -309,7 +309,7 @@ export function launchOddsBands(snapshot: Snapshot): LaunchOddsBand[] {
   for (const b of out) {
     b.odds = b.protocols > 0 ? round4(b.no_token / b.protocols) : 0;
   }
-  // No listing date behaves like the oldest band: its own no-token share is 0.21 too.
+  // No listing date gets its own band's odds (0.2124 from its own 113 protocols); it sits close to the oldest band's 0.2086 but is not that band's number.
   const unknownOdds = unknownProtocols > 0 ? round4(unknownNoToken / unknownProtocols) : out[out.length - 1]!.odds;
   return [...out, { band: 'no listing date', max_days: null, protocols: unknownProtocols, no_token: unknownNoToken, odds: unknownOdds }];
 }

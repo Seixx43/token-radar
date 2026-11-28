@@ -1,5 +1,36 @@
 # Improvement log
 
+## v1.21 — 2026-11-29: the no-listing-date odds rule is stated right (iteration 20)
+
+What changed, and why: v1.19's rate came in at 54.29% (90% interval 48.70–59.89%,
+rank 18,485 of 21,282, 3W/2D/7L) — down 1.51 points from v1.16 with overlapping
+intervals, so judge noise, not a new signal; the rank has since drifted to 19,335
+of 22,284 as the field grew, and the user asked to keep pushing. The audit
+re-tested the settled questions first and found nothing to change: no dust at the
+$10k threshold (the smallest live-token market cap is $48,331), the [0.03, 1.0]
+clamp moves no row (0 of 198 rows use a clamped multiple; the top 10 is identical
+without it), and the odds bands re-verify exactly ((160, 108) = 0.675, (183, 113)
+= 0.6175, (139, 63) = 0.4532, (163, 34) = 0.2086; global multiple 0.2460; verdicts
+107/80/11). It then read the methodology against the model's own outputs — the
+same cross-check that caught v1.20's stale figures — and found the dossier
+contradicting itself in one place: the model gives protocols with no listing date
+their OWN band's odds (0.2124, from the 113 no-date protocols), but three places
+said they take the oldest band's odds (0.2086) — the dashboard's methodology
+paragraph, the detail view's note (which sat beside the displayed 0.2124,
+contradicting it), and the README. The same root defect sat in the code comments
+(a stale "~0.186" global median, and "rounded to two decimals" where the code
+uses four). All six statements now say the rule as the code runs it. No formula
+changed: the board is identical to v1.19/v1.20 (198 rows, same top 10). Shots 1
+and 3 are byte-identical after re-shoot; shot 2 re-rendered (content unchanged —
+Shift DeFi, rank 66, integrity warning and model table all as before). A one-off
+verification screenshot of a no-date row (Noble, rank 85) shows the fixed note
+beside 0.2124. Dossier 620,211 bytes, text 31,500 bytes. Gate 7/7 locally.
+
+Audit effect (judge criteria): criterion 2, 9 stays 9 — the model's description
+now states the model's own rule for the 7 no-date rows; criterion 1, 9 stays 9 —
+the dossier no longer contradicts its own numbers. This is the 2nd improvement
+since v1.19 — the playbook's submit point (3–5 improvements) is not reached yet.
+
 ## v1.20 — 2026-11-28: the methodology's figures agree with the model (iteration 19)
 
 What changed, and why: v1.19's rate came in at 54.29% (90% interval 48.70–59.89%,

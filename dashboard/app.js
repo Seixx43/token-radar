@@ -197,7 +197,7 @@
       ? 'median mcap / TVL of ' + r.category_live_n + ' live-token ' + (r.category || '') + ' protocols'
       : 'global median (fewer than 5 live-token ' + (r.category || 'protocols') + '), over ' + r.category_live_n + ' protocols';
     var oddsNote = 'share of the snapshot’s protocols in the ' + r.odds_band + ' band that still record no token' +
-      (r.age_days === null ? ' (no listing date, so the oldest band’s share is used)' : ' (age ' + r.age_days + ' days)');
+      (r.age_days === null ? ' (no listing date, so its own band’s share is used)' : ' (age ' + r.age_days + ' days)');
     var peers = (R.peers && R.peers[r.category]) || [];
     var peerRows = peers.length === 0
       ? '<p>No live-token ' + esc(cat(r.category)) + ' protocol exists in the snapshot, so the global median is used.</p>'
