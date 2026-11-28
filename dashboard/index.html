@@ -44,6 +44,7 @@
     </label>
     <label class="ctl ctl-check"><input id="watch" type="checkbox"> Watchlist only</label>
     <p class="count" id="count" role="status"></p>
+    <p class="legend" id="legend"></p>
   </section>
 
   <section class="top10" aria-label="Top 10 at a glance">
@@ -97,6 +98,8 @@
     <p>Implied value = TVL &times; category multiple &times; launch odds. The category multiple is the
     median <span class="nowrap">mcap / TVL</span> of the token-bearing protocols in the same category
     (at least 5 of them, or the median over all token-bearing protocols, <span id="global-mult"></span>).
+    Rows that fall back to the global median are marked * in the Multiple column — 122 of the
+    198 rows.
     Only protocols whose recorded market cap is positive count as comparables: 14 protocols
     record a token but a market cap of zero or less — dead tokens, Multichain among them — and
     a zero is not a market value. Counting them would drag the global median from 0.2460 to

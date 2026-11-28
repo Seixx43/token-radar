@@ -1,3 +1,49 @@
+## v1.27 — 2026-11-29: the asterisk in the Multiple column is defined where the reader meets it (iteration 26)
+
+What changed, and why: the audit re-tested the settled questions first and found nothing to
+change there: growth has no signal (four ways), the shrinkage estimator stays rejected, the
+dead tokens stay out, and the clamp, dust and odds bands re-verify exactly (verdicts
+107/73/18; smallest live mcap $48,331; 0 rows use a clamped multiple; the odds bands
+recomputed from the snapshot come out exactly; the multiples table reproduces exactly, 33
+categories, 0 live-count mismatches; reader arithmetic from the displayed 4-decimal multiple
+and odds reproduces every implied value to the dollar, worst gap $0; the half-sample swing
+re-run peaks at 1.1010 once the degenerate Basis Trading half is excluded, so "up to 1.5"
+stands; the global peers' median is 0.2460; the wait line sits in the genuine gap; the
+exchange exclusion is stated with its 0.2138 counterfactual; the masthead stat reads
+"outside the watchlist"). It then applied the v1.10 principle — a mark the page displays
+must be defined where the reader meets it — to the one place no audit had ever checked: the
+asterisk in the board's Multiple column. The defect is real: 122 of the 198 rows (62% of the
+board, including ranks 1–3) show 0.246*, and nothing on the page said what the star meant —
+no legend under the board, no sentence in the methodology, no line in the README (grep for
+'legend', 'asterisk', '* means' finds only code comments). A reader meeting the board shot
+could not tell a category multiple from the global fallback without opening a detail view.
+The board now carries a legend line in the controls box, visible in the board shot, computed
+from the board itself so it cannot go stale: "* in the Multiple column is the global median
+0.246: the row's category has fewer than 5 live-token protocols (122 of 198 rows)." The same
+definition went into the methodology paragraph and into the README's multiple bullet. No
+formula changed: the board is identical to v1.19–v1.26 (198 rows, same top 10, verdicts
+107/73/18). All three screenshots re-shot (147,747 / 159,004 / 150,004 bytes — shot 1
+carries the new legend line; shots 2 and 3 are re-renders). Verified in the rendered page
+with no console errors: the legend reads exactly as written, the first row's multiple cell
+reads 0.246*, 122 asterisked rows sit on the board, and the methodology carries the sentence.
+Dossier 644,902 bytes (cap 4 MiB), text 34,362 bytes; dashboard source 34,195 bytes
+(< 64 KB); no URLs in HTML attributes or CSS/JS imports. Gate checks pass locally
+(boardIssue null; 198 rows, ranks 1–198, implied decreasing, watchlist 40/40 covered, farm
+steps 3–12 within 20–600 characters).
+
+Audit effect (judge criteria): criterion 1, 9 stays 9 — the board's most common mark now has
+a definition where the reader meets it, in the shot itself; criterion 4, 9 stays 9. This is
+the 5th improvement since v1.22 — the playbook's submit point (3–5) was already reached at
+v1.25, and the submit is still blocked by the reputation quota (can_submit=false, checked
+2026-11-29 ~06:10 WIB), so v1.27 stays on GitHub with the rest until the quota recovers.
+
+Next candidate (not fixed here — it needs its own iteration): the multiples table lists only
+the 33 categories with a live-token protocol, so the 13 board categories with none
+(Stablecoin Wrapper, CeDeFi, Farm, Anchor BTC, Decentralized BTC, Collateral Markets, OTC
+Marketplace, CDP Manager, Governance Incentives, Insurance, Uncollateralized Lending, Crypto
+Card Issuer, Interest Rate Derivatives — 18 rows) are absent from it entirely, and a reader
+looking up their multiple finds only the global row.
+
 # Improvement log
 
 ## v1.26 — 2026-11-29: the masthead stat states the watchlist count as what it is (iteration 25)

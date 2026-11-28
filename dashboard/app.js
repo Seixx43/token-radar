@@ -53,6 +53,13 @@
     '   ·   snapshot ' + R.as_of;
   document.getElementById('global-mult').textContent = exact(R.global_multiple) +
     ' (median over ' + R.global_live_n + ' live-token protocols)';
+  /* The asterisk in the Multiple column is defined here, where the board shot can
+     see it: 122 of the 198 rows carry it, and until now nothing on the page said
+     what it meant. The count is computed from the board, so it cannot go stale. */
+  var globalN = R.rows.filter(function (r) { return r.multiple_source === 'global'; }).length;
+  document.getElementById('legend').textContent =
+    '* in the Multiple column is the global median ' + exact(R.global_multiple) +
+    ': the row’s category has fewer than 5 live-token protocols (' + globalN + ' of ' + R.rows.length + ' rows).';
   document.getElementById('source').textContent = 'Source: ' + R.source + '.';
   document.getElementById('integrity-count').textContent = R.integrity_flagged + ' of ' + R.board_size + ' rows moved more than 50% in 7 days';
 

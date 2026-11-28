@@ -36,7 +36,8 @@ implied = TVL × multiple(category) × launch odds(age)
 
 - **multiple(category)** — the median `mcap_usd / tvl_usd` of the live-token protocols in the
   same category. When a category has fewer than 5 live-token protocols, the median over all
-  live-token protocols is used instead (0.2460 here). Only protocols whose recorded market
+  live-token protocols is used instead (0.2460 here). Rows using it are marked * in the
+  board's Multiple column (122 of the 198 rows). Only protocols whose recorded market
   cap is positive count as comparables: 14 protocols record a token but a market cap of
   zero or less — dead tokens, Multichain among them — and a zero is not a market value.
   Exchanges are left out too — an exchange's own token is not a launch candidate's peer — so
