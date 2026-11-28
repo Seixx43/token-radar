@@ -1,5 +1,54 @@
 # Improvement log
 
+## v1.26 — 2026-11-29: the masthead stat states the watchlist count as what it is (iteration 25)
+
+What changed, and why: the audit re-tested the settled questions first and found nothing to
+change there: growth has no signal (four ways), the shrinkage estimator stays rejected, the
+dead tokens stay out, and the clamp, dust and odds bands re-verify exactly (verdicts
+107/73/18; smallest live mcap $48,331; 0 rows use a clamped multiple; the odds bands
+recomputed from the snapshot come out exactly; the multiples table reproduces exactly, 33
+categories, 14 clamped labels; reader arithmetic from the displayed 4-decimal multiple and
+odds reproduces every implied value to the dollar, worst gap $0; the half-sample swing
+re-run peaks at 1.1010 once the degenerate Basis Trading half is excluded, so "up to 1.5"
+stands; the global peers' median is 0.2460; the wait line sits in the genuine gap; the
+exchange exclusion is stated with its 0.2138 counterfactual). It then applied the v1.10
+principle — a stated number must be the number the page displays — to the one place no
+audit had ever checked: the masthead stats. The stat "158 below the watchlist floor" is
+false for 20 of the 158 rows. The floor is the snapshot's $50M line, and the stats row
+itself says so ("$50M watchlist floor"); 138 of the 158 non-watchlist rows sit below it,
+but 20 sit above it — rank 1 itself, Sentora at $2.76B, is one of the 20, alongside
+Polymarket International ($320M), Cian Yield Layer ($280M) and Mellow Core ($233M). All 20
+are clean under every rule the model can check (pre-token, no version marker, no excluded
+category, no wrapped word, no exchange start), so the only watchlist rule that can explain
+their absence is the parentProtocol clause — which the snapshot does not carry — and the
+snapshot's own README says the list "ranks nothing" and a protocol the list leaves out "is
+no worse a subject for your entry than one on it". The board is right to rank them; the stat
+was wrong. The stat now reads "outside the watchlist" (40 + 158 = 198, exactly true), and
+the methodology states the checkable split — 138 below the $50M floor, 20 above it, Sentora
+named — with the reason the board ranks them anyway: the floor is where the house's reading
+started, not where the board stops. The same sentence went into the README. No formula
+changed: the board is identical to v1.19–v1.25 (198 rows, same top 10, verdicts 107/73/18).
+All three screenshots re-rendered (140,424 / 158,586 / 142,919 bytes — shot 1 carries the
+new label). Verified in the rendered page with no console errors: the stats read "OUTSIDE
+THE WATCHLIST 158" beside "WATCHLIST FLOOR $50M", the methodology carries the sentence,
+and Sentora's board row shows $2.76B TVL with no watchlist badge. Dossier 624,293 bytes
+(cap 4 MiB), text 33,642 bytes. Gate checks pass locally.
+
+Audit effect (judge criteria): criterion 1, 9 stays 9 — the masthead's numbers now agree
+with the board they introduce, including its first row; criterion 4, 9 stays 9. This is the
+4th improvement since v1.22 — the playbook's submit point (3–5) was already reached at
+v1.25, and the submit is still blocked by the reputation quota (can_submit=false, checked
+2026-11-29 ~06:10 WIB), so v1.26 stays on GitHub with the rest until the quota recovers.
+
+Next candidate (not fixed here — it needs its own iteration): the board's multiple column
+marks all 122 global-fallback rows with an asterisk (0.246*) that the page never defines —
+no legend anywhere explains what the star means, so a reader meeting the board shot cannot
+tell a category multiple from the global fallback without opening a detail view. A second
+candidate behind it: the multiples table lists only the 33 categories with a live-token
+protocol, so the 13 board categories with none (Anchor BTC, Farm, Insurance and ten more —
+18 rows) are absent from it entirely, and a reader looking up their multiple finds only the
+global row.
+
 ## v1.25 — 2026-11-29: the comparables' exchange exclusion is stated, and the live table is described as what it is (iteration 24)
 
 What changed, and why: the audit re-tested the settled questions first and found

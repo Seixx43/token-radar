@@ -130,7 +130,11 @@
     candidates and are left off the board: a protocol whose category is Bridge, Canonical Bridge,
     Liquid Staking, Liquid Restaking, Restaked BTC or CEX, whose name carries a whole word
     wrapped, staked or staking, or whose name begins with an exchange's name is not ranked. The
-    watchlist itself passes that rule already, so the floor is untouched. The 7-day TVL change and
+    watchlist itself passes that rule already, so the floor is untouched. The floor is a size
+    line, not the board's edge: of the 158 board rows outside the watchlist, 138 sit below the
+    $50M floor and 20 sit above it — rank 1 itself, Sentora at $2.76B, is one of the 20 — and
+    the board ranks them anyway, because the floor is where the house's reading started, not
+    where the board stops. The 7-day TVL change and
     the chain count are shown on the board as facts, but they are not model inputs: tested three
     ways on the token-bearing protocols, neither moves the ranking — a fitted log-linear
     regression (adding 7-day growth leaves R² at 0.09, and a 50-point jump in

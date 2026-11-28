@@ -43,7 +43,7 @@
     stat(R.board_size, 'ranked') +
     stat(R.watchlist_size, 'on the watchlist') +
     stat(R.live_size, 'live-token shown') +
-    stat(R.early_size, 'below the watchlist floor') +
+    stat(R.early_size, 'outside the watchlist') +
     stat('$' + Math.round(R.floor_usd / 1e6) + 'M', 'watchlist floor');
   function stat(value, label) {
     return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>';

@@ -119,3 +119,6 @@ evidence for how much to discount a moved TVL.
   and are left off the board (Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking,
   Restaked BTC and CEX categories; a name carrying wrapped, staked or staking; a name beginning
   with an exchange's name). The watchlist passes that rule already, so the floor is untouched.
+  The floor is a size line, not the board's edge: of the 158 board rows outside the watchlist,
+  138 sit below the $50M floor and 20 sit above it (rank 1, Sentora at $2.76B, among them), and
+  the board ranks them anyway.
