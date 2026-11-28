@@ -56,7 +56,7 @@ record is not proof it has none. Each row carries a farm plan that opens with a 
 then six steps derived from its category, first chain, TVL and age, with concrete costs and
 times. The verdict prices gas, so no Ethereum protocol earns the top verdict: a weekly action
 there costs about $6, and even the shortest farm runs about $34 of gas against a $50–$250
-position, while the same farm on a cheap chain costs $9–$26. That is the verdict working as
+position, while the same farm on a cheap chain costs $9–$18. That is the verdict working as
 designed — the chain is part of the farm's cost. The plan's other numbers are design choices,
 not fitted from the snapshot: the hold runs 60 days for a protocol under six months old, 45
 days under a year, 30 days otherwise; the capital scales with TVL ($50 under $100M, $100 to
@@ -68,10 +68,10 @@ and a log of the decision — because a plan that says "don't lock capital here"
 the reader to deposit would contradict its own verdict.
 
 Why the model has only these two terms: every term is fitted from the snapshot, and every
-term that was tried and failed is left out. Tested held-out on the 128 live-token protocols
+term that was tried and failed is left out. Tested held-out on the 119 live-token protocols
 (two seeds, two folds each), the 7-day growth multiplier, the maturity bonus and the per-chain
-bonus add nothing to the ranking — growth even correlates −0.15 with `log(mcap/TVL)`, the
-wrong sign, age correlates 0.00, chains −0.02 — and a fitted log-linear regression overfits
+bonus add nothing to the ranking — growth even correlates −0.08 with `log(mcap/TVL)`, the
+wrong sign, age correlates −0.01, chains +0.01 — and a fitted log-linear regression overfits
 (its coefficients flip sign between folds). The category median alone ties every variant on
 rank correlation, so the model keeps the median and spends its one extra term on the launch
 odds, which the median cannot express. Both fitted terms were tested held-out the same way:

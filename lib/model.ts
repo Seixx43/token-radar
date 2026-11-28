@@ -31,14 +31,14 @@
 // window where most peers have no token yet. No protocol name is ever special-cased: the same
 // function scores every row, and the same multiple and the same odds table apply to every row.
 //
-// What radar-3 drops, and why (audit 2026-11-24, held-out on the 128 live-token protocols,
-// two seeds, two folds each): the 7-day growth multiplier (growth correlates -0.15 with
-// log(mcap/TVL) — the wrong sign, and the term adds nothing held-out), the maturity bonus
-// (age correlates 0.00 with log(mcap/TVL), and its direction — older is worth more — is the
-// opposite of what the peers' token record says), and the per-chain bonus (correlation -0.02,
-// no held-out gain). A fitted log-linear regression was also tried and rejected: its
-// coefficients flip sign between folds. The category median alone ties every variant held-out
-// on rank correlation, so the model keeps the median and spends its one extra term on the
+// What radar-3 drops, and why (audit 2026-11-24, re-run 2026-11-29 on the model's own
+// comparables, held-out on the 119 live-token protocols, two seeds, two folds each): the
+// 7-day growth multiplier (growth correlates -0.08 with log(mcap/TVL) — the wrong sign, and
+// the term adds nothing held-out), the maturity bonus (age correlates -0.01 with
+// log(mcap/TVL), and its direction — older is worth more — is the opposite of what the
+// peers' token record says), and the per-chain bonus (correlation +0.01, no held-out gain).
+// A fitted log-linear regression was also tried and rejected: its coefficients flip sign
+// between folds. The category median alone ties every variant held-out on rank correlation, so the model keeps the median and spends its one extra term on the
 // launch odds, which the median cannot express.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */

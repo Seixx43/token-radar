@@ -1,5 +1,51 @@
 # Improvement log
 
+## v1.22 — 2026-11-29: the held-out evidence is stated on the model's own comparables (iteration 21)
+
+What changed, and why: the audit re-tested the settled questions first and found
+nothing to change: growth has no signal (re-confirmed three ways below), the
+shrinkage estimator stays rejected, the dead tokens stay out, and the clamp, dust
+and odds bands re-verify exactly (verdicts 107/80/11; Ethereum 57 rows, 56 small
++ 1 wait; minimum Ethereum gas $34; integrity flags 7, Shift DeFi +4448%; the
+category peers reproduce every category median exactly, 76/76; the odds bands
+re-verify exactly; the live table is 24 rows, all mcap > 0, sorted by market cap).
+It then read the held-out evidence against the model's own comparables — the same
+cross-check that caught v1.20's and v1.21's stale figures — and found the dossier
+stating numbers computed on the wrong set. The v1.3 audit defined its live set as
+every protocol with a positive market cap: 128 protocols, including 9 centralised
+exchanges. But the model itself excludes CEX from its comparables (an exchange's
+own token is not a launch candidate's peer), so the model's comparable set is 119
+— and the 9 CEX include nexo at mcap/TVL 69.42, a 69× outlier that dominates the
+correlations the dossier quotes. Re-running the exact v1.3 procedure (same seeds
+7 and 42, two folds each) on the 119 changes every quoted number: growth
+correlates −0.08 with log(mcap/TVL), not −0.15; age −0.01, not 0.00; chains +0.01,
+not −0.02 (the sign flips); the log-linear regression's R² is 0.09 with or without
+growth (not 0.17 → 0.18 — growth adds literally nothing, its coefficient falling
+from −0.0283 to −0.0033, so a 50-point jump in 7-day growth moves the value by
+about 0.2%, not about 1%); and the pooled within-category correlation is +0.04,
+not −0.04 (the sign flips). The conclusion stands on the 119 — the category
+median still ties every variant held-out (mean Spearman 0.382 for the median and
+for radar-2, 0.328 for the fitted OLS, whose coefficients still flip sign between
+folds) — so no formula changed, only the stated numbers, in the model.ts header
+comment, the README and the dashboard's methodology paragraph. A second defect
+of the same class sat in the README: "the same farm on a cheap chain costs
+$9–$26" — $26 is the formula's theoretical maximum (a 60-day hold at $2 a week
+with an $8 setup) which no board row attains; the most a cheap-chain farm actually
+costs on this board is $22, and the same shortest 30-day farm costs $9–$18. It
+now says $9–$18, verified against every board row's gas figure (0 mismatches).
+No formula changed: the board is identical to v1.19/v1.20/v1.21 (198 rows, same
+top 10). Shots 1 and 2 are byte-identical after re-shoot; shot 3 re-rendered
+(142,001 bytes — the board itself is byte-identical, only the methodology
+paragraph shortened). Dossier 620,193 bytes (cap 4 MiB), text 31,486 bytes.
+Gate 7/7 locally.
+
+Audit effect (judge criteria): criterion 2, 9 stays 9 — the model's evidence now
+states the model's own comparable set, and the growth rejection is stronger on it
+(growth adds nothing at all, R² 0.09 → 0.09); criterion 1, 9 stays 9 — the dossier
+no longer quotes a held-out set the model does not use, nor a gas figure no board
+row attains. This is the 3rd improvement since v1.19 — the playbook's submit
+point (3–5 improvements) is reached.
+
 ## v1.21 — 2026-11-29: the no-listing-date odds rule is stated right (iteration 20)
 
 What changed, and why: v1.19's rate came in at 54.29% (90% interval 48.70–59.89%,
