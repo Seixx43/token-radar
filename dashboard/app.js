@@ -185,6 +185,14 @@
 
   /* ---------- detail view ---------- */
   var detailEl = document.getElementById('detail');
+  /* Every live-token protocol in the snapshot, by market cap: the set the global
+     median is taken over, for rows whose category has too few live protocols. */
+  function globalPeers() {
+    var all = [];
+    Object.keys(R.peers || {}).forEach(function (c) { all = all.concat(R.peers[c]); });
+    all.sort(function (a, b) { return (b.mcap_usd || 0) - (a.mcap_usd || 0) || b.tvl_usd - a.tvl_usd; });
+    return all;
+  }
   function openDetail(slug) {
     var r = null;
     R.rows.forEach(function (x) { if (x.slug === slug) r = x; });
@@ -195,10 +203,16 @@
     var base = r.tvl_usd * r.base_multiple;
     var multNote = r.multiple_source === 'category'
       ? 'median mcap / TVL of ' + r.category_live_n + ' live-token ' + (r.category || '') + ' protocols'
-      : 'global median (fewer than 5 live-token ' + (r.category || 'protocols') + '), over ' + r.category_live_n + ' protocols';
+      : 'global median (fewer than 5 live-token ' + (r.category || 'protocols') + '), over ' + r.category_live_n + ' protocols — the table below lists all of them';
     var oddsNote = 'share of the snapshot’s protocols in the ' + r.odds_band + ' band that still record no token' +
       (r.age_days === null ? ' (no listing date, so its own band’s share is used)' : ' (age ' + r.age_days + ' days)');
-    var peers = (R.peers && R.peers[r.category]) || [];
+    /* The peers the multiple comes from: for a category multiple, the live-token
+       protocols of the row's own category; for the global fallback, every
+       live-token protocol in the snapshot — the 119 the global median is taken
+       over. Showing the category's few for a global row lists comparables whose
+       median is not the multiple the row states: for the top three rows, one
+       peer at 2.9747 against a stated 0.246. */
+    var peers = r.multiple_source === 'global' ? globalPeers() : ((R.peers && R.peers[r.category]) || []);
     var peerRows = peers.length === 0
       ? '<p>No live-token ' + esc(cat(r.category)) + ' protocol exists in the snapshot, so the global median is used.</p>'
       : '<div class="tablewrap"><table><thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th></tr></thead><tbody>' +
@@ -230,7 +244,9 @@
       '</tbody></table></div>' +
       '<h3>Farm plan</h3>' +
       '<ol class="steps">' + r.farm_steps.map(function (s, i) { return '<li' + (i === 0 ? ' class="verdict-step"' : '') + '>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-      '<h3>Priced against: live-token ' + esc(cat(r.category)) + ' protocols</h3>' +
+      '<h3>Priced against: ' + (r.multiple_source === 'global'
+        ? 'live-token protocols in every category (the global set)'
+        : 'live-token ' + esc(cat(r.category)) + ' protocols') + '</h3>' +
       peerRows;
     detailEl.hidden = false;
     document.getElementById('detail-close').addEventListener('click', function () {

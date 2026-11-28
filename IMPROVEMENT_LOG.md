@@ -1,6 +1,52 @@
 # Improvement log
 
-## v1.22 — 2026-11-29: the held-out evidence is stated on the model's own comparables (iteration 21)
+## v1.23 — 2026-11-29: a global row's detail view shows the peers its multiple comes from (iteration 22)
+
+What changed, and why: the audit re-tested the settled questions first and found
+nothing to change: growth has no signal (re-confirmed a fourth way — growth against
+tokenization within every age band: −0.063/−0.007/−0.051/−0.062/+0.135, all near
+zero), the shrinkage estimator stays rejected, the dead tokens stay out, and the
+clamp, dust and odds bands re-verify exactly (verdicts 107/80/11; smallest live
+mcap $48,331; the live table is exactly the top 24 by market cap; integrity flags
+7, Shift DeFi +4448%; the multiples table reproduces exactly, 33 categories, 14
+clamped labels; reader arithmetic from the displayed 4-decimal multiple and odds
+reproduces every implied value to the dollar, worst gap $0; the half-sample swing
+re-run with the exact iteration-13 procedure — slug-hash halves, categories with
+5+ live, gap against the full median — peaks at 1.1010 once the degenerate Basis
+Trading half is excluded, so "up to 1.5" stands). It then applied the v1.10
+principle — a stated median must be checkable from the rows the page displays —
+to the rows v1.10 never checked: the 122 rows whose multiple is the global
+fallback (62% of the board, including ranks 1–3). Every one of them failed. The
+detail view showed only the row's own category's few live protocols — for
+Sentora, Steakhouse Financial and Gauntlet, a single Risk Curators peer at
+2.9747 — while stating the global multiple 0.2460, which is the median over all
+119 live-token protocols. A reader checking rank 1's comparables found a ratio
+twelve times the stated multiple. Only the 76 category rows reproduced (0
+mismatches). The detail view now shows, for a global row, all 119 live-token
+protocols (the global set, by market cap), under the heading "live-token
+protocols in every category (the global set)", and the model note says the table
+lists all of them; category rows are unchanged. The change is in dashboard/app.js
+only — no model change, no new data (the 119 were already in data.js, grouped by
+category). No formula changed: the board is identical to v1.19–v1.22 (198 rows,
+same top 10). Shots 1 and 2 are byte-identical after re-shoot; shot 3 re-rendered
+(142,004 bytes — the board itself is byte-identical, only rendering variance).
+Verified in the rendered page with no console errors: Sentora's and Veda's detail
+views show 119 peers whose median is 0.2460, and Shift DeFi's still shows its 9
+Yield peers whose median is 0.1914. Dossier 621,293 bytes (cap 4 MiB), text
+32,566 bytes. Gate 7/7 locally.
+
+Audit effect (judge criteria): criterion 2, 9 stays 9 — the model's key number is
+now checkable from the displayed peers for every row, not just the 76 category
+rows; criterion 1, 9 stays 9 — the detail view and the model agree on all 198
+rows. This is the 1st improvement since v1.22 — the playbook's submit point (3–5
+improvements) is not reached yet.
+
+Next candidate (not fixed here — it changes farm calls, so it needs its own
+iteration): the verdict threshold (odds ≤ 0.21 → Wait) splits the no-listing-date
+band (0.2124; 7 board rows, all "Farm small") from the 3-years-or-more band
+(0.2086; 11 rows, all "Wait"), although the two odds are statistically
+indistinguishable (two-proportion z = 0.076). The 0.21 line sits between two bands
+0.0038 apart and flips the verdict on noise.
 
 What changed, and why: the audit re-tested the settled questions first and found
 nothing to change: growth has no signal (re-confirmed three ways below), the
