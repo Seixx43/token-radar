@@ -1,3 +1,76 @@
+## v1.45 — 2026-11-29: the 13 no-board-row categories are the ones outside the CEX category (iteration 44)
+
+What changed, and why: this iteration was the seventeenth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+focused trace the brief asked for: for EVERY count in the dossier, check whether its
+qualification is complete — is there another word/qualifier missing so a reader counts a
+different number than stated (the v1.44 flaw class — "recorded market cap" without
+"positive" made the reader count 11 exchanges, not 9)? It re-tested everything settled
+(audit-iter44.mjs, 237 checks, 0 failures after the fix) and found one real defect, in
+exactly that class.
+
+The defect: the methodology (dashboard/index.html and README.md) says "It also lists
+the 13 categories that have live-token protocols but no board row at all". A reader
+counting categories from the snapshot the way the dossier itself defines "live-token
+protocol" (a protocol whose recorded market cap is positive) gets 14, not 13: AI
+Agents, Bridge, CEX, Canonical Bridge, Collateral Management, DOR, Decentralized AI,
+Launchpad, Liquid Restaking, Liquid Staking, NFT Marketplace, Options, Privacy, Token
+Locker. The fourteenth is CEX: it has 9 live-token protocols (backpack, biconomy.com,
+bitkan, bitkub, gate, mexc, nexo, okx, swissborg — the same 9 positive-mcap exchanges
+from v1.44) and no board row, so it satisfies the sentence's own description, but the
+multiples table has no CEX row and the sentence carries no qualifier to exclude it. The
+qualifier the sentence needs already exists in the dossier's vocabulary — the
+comparables sentence says "the 119 comparables are the live-token protocols outside the
+CEX category", and the dead-token sentence says "14 protocols outside the exchanges" —
+it was just missing here. Why the earlier audits missed it: iterations 28–30 verified
+the 13 rows in the table and the 10-thin + 3-fat split, and iteration 39 even claimed
+the 7 snapshot categories missing from the table "have neither board rows nor live
+protocols" — which is false for CEX (9 live) and was never actually counted; the count,
+not the table, is what fails. The neighbouring counts are all sound and were re-verified
+this run: the "13 with no live-token protocol at all" and "15 with fewer than 5" are
+scoped to board-ranked categories (13 and 15, disjoint, verified); the multiples census
+is 13 zero-live + 25 thin + 8 fat = 46 category rows + global; "14 dead tokens outside
+the exchanges" + 2 exchange dead tokens (phemex, weex) = 16; "272 protocols recording a
+token but no market-cap figure" reproduces; pre-token protocols are 342 (416 record a
+token: 128 live + 16 dead + 272 null-mcap).
+
+Fix (dashboard/index.html and README.md): the sentence now reads "It also lists the 13
+categories outside the CEX category that have live-token protocols but no board row at
+all" (dashboard) / "the 13 categories outside the CEX category with live-token
+protocols but no board row" (README). No formula change — the board is byte-identical
+(md5 972120dd…), 198 rows, verdicts 107/73/18. The dossier text grows by 25 bytes
+(37,569 B → 37,594 B, still under the 65,536 B cap; dossier md5 0f7607e0…); the
+dashboard source is 37,325 B, still under 64 KB. Screenshots are byte-identical to
+remote main, no upload needed: 1-board.png re-shot byte-identical (the methodology sits
+below the fold in all three shots, so the wording change shows in none of them);
+2-detail.png re-shot 1px low (the known smooth-scroll landing offset — pixel-identical
+after a 1px vertical shift, 0 differing pixels at dy=-1) and 3-filtered.png differed in
+9 pixels by 1/255 (antialiasing noise) — the remote bytes were restored for both, not
+uploaded as shifted/noisy twins. Note: remote main is at 06106236, ahead of local HEAD
+7f61cf6, because the screenshot uploads go through the browser as their own commits;
+the local screenshots now match remote main byte for byte (sha256 772fd0d5…,
+6375696a…, 3ecaddbe…). The no-gain streak RESETS to 0 (iterations 42, 43 and 44 each
+found 1 flaw) — far from the playbook stop rule (3 consecutive no-gain iterations).
+Total improvements since v1.22: 21 (v1.23–v1.45). Note: there is no v1.41 or v1.42 —
+iteration 41 was a no-gain audit and iteration 42's version jumped straight to v1.43.
+
+Cross-checks run this iteration: the earlier iterations' audit scripts were re-run —
+iter38 111/111, iter39 205/205, iter41 206/206, iter42 307/307, iter43 217/217, and the
+iter36b held-out variant reproduces (mean Spearman over 4 folds: median 0.380 vs
+radar-2 0.380 vs OLS 0.374 on the probe seeds). Iteration 40's script reports 219
+pass, 2 fail — both are its own stale hardcoded size expectations from v1.40 (dossier
+648,044 B, dashboard source 37,291 B), not dossier flaws: the current sizes are
+648,078 B and 37,325 B, the deltas explained by the v1.44 (+9 B, "positive ") and
+v1.45 (+25 B, "outside the CEX category ") wording changes. Lesson recorded again
+from this run: the audit's own script had 9 bugs on its first pass (unrounded
+multiples, Sentora's TVL confused with its implied value, line-wrapped text checks,
+invented expected counts) and failed 10 checks; all 9 were script bugs, fixed and
+re-run to 0 failures before any dossier conclusion was drawn — the verification script
+itself must be verified, same as the dossier.
+
 ## v1.44 — 2026-11-29: the exchange counterfactual counts only exchanges with a positive market cap (iteration 43)
 
 What changed, and why: this iteration was the sixteenth independent confirmation audit

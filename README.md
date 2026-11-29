@@ -39,7 +39,7 @@ implied = TVL × multiple(category) × launch odds(age)
   live-token protocols is used instead (0.2460 here). Rows using it are marked * in the
   board's Multiple column (122 of the 198 rows). The multiples table lists every category
   the board ranks, including the 13 with no live-token protocol at all and the 15 with
-  fewer than 5, shown with the global median, marked *. It also lists the 13 categories with
+  fewer than 5, shown with the global median, marked *. It also lists the 13 categories outside the CEX category with
   live-token protocols but no board row; their multiples no row uses, and the table says so.
   Only protocols whose recorded market
   cap is positive count as comparables: 14 protocols outside the exchanges record a token but a market cap of
