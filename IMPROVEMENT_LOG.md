@@ -1,3 +1,86 @@
+## v1.47 — 2026-11-29: the model header states one multiple for every row (iteration 46)
+
+What changed, and why: this iteration was the nineteenth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+focused trace the brief asked for: iteration 45 found 2 flaws in code comments that
+survived while the dossier was fixed, so trace EVERY comment in lib/model.ts, main.ts and
+dashboard/app.js that states a number or a claim, and check every README claim against
+its dashboard counterpart (dossier vs README divergence). It re-tested everything settled
+(audit-iter46.mjs, 366 checks, 0 failures after the fix) and found one real defect, in
+the same class as v1.46 defect 1 — a comment stating a claim a reader cannot reproduce,
+whose correctly scoped twin already exists in the README.
+
+Defect — the model.ts header comment: "No protocol name is ever special-cased: the same
+function scores every row, and the same multiple and the same odds table apply to every
+row." The odds table IS one table for all rows, but the multiple is per-category: the
+header's own formula, ten lines above, says multiple(C) is the median of category C, and
+the board uses 6 distinct multiples (0.1324, 0.1914, 0.246, 0.2748, 0.3424, 0.6544) —
+122 rows on the global 0.246*, 76 rows on five different category multiples. A reader
+applying the header's sentence literally would compute every row with one multiple,
+contradicting the formula in the same comment and the board's own Multiple column. The
+README states the correctly scoped version: "The same multiple applies to every protocol
+in a category". Fix (only lib/model.ts, one phrase): the header now reads "...and the
+same multiple applies to every protocol in a category, and the same odds table applies to
+every row" — the README's own wording.
+
+Focus trace (a) — every comment claim checked: the categoryPeers peer set IS exactly the
+comparables set (119, same slugs), and per-category peer counts match the multiples
+table's live_n; the liveRows broad filter's top 24 are the top 24 of the 119 (all top 24
+have positive mcap, so the broader !isPreToken filter changes nothing); the peer set is
+never empty (global rows show all 119, category rows have live_n >= 5); no thin
+category's own median equals the multiple used (Risk Curators 2.9747, clamped to 1, table
+shows 0.246); the verdictFor bands sit at 0.61 and above / 0.45 / 0.21 under 2-decimal
+rounding; the "coin flip" text sits on exactly the 24 Farm-small rows of the 2–3-year
+band; hold 179 days -> 60, 180 days -> 45; the integrity boundary holds (unflagged max
+<= 50 < flagged min); no board protocol name or slug appears as a literal in model.ts
+code (comments stripped); all 40 watchlist slugs are ranked (0 below the floor — min
+watchlist TVL $51,272,081, so "whatever its TVL" is vacuous in this snapshot but true);
+no board row records a token; the main.ts caps match the kit's RULES.txt (screenshots 3
+to 4 images, at most 512 KiB, dossier text at most 65,536 bytes); the README's "Node
+22.18+" matches RULES.txt ("Node.js 22.18 or later"); EXCHANGE_START's redundancy
+re-verified and the dashboard's "it does not use any name list" stands for the scoring
+formula as iteration 39 judged — the methodology states the exchange-name rule in the
+same paragraph, so the sentence's scope is the formula, not the exclusion rules. The
+header's exclusion parenthetical omits the version rule, but the lead sentence states
+"not a versioned pool" and the VERSIONED comment defines it, so that is not a flaw.
+
+Focus trace (b) — README vs dashboard: every shared numeric claim is present in both
+files with the same values (global median 0.2460, 122/198, 13 zero-live, 15 thin, 13
+no-board-row outside CEX, 14 dead + 2, 0.2138, clamp, 79%, 113 no-date, Basis 36 /
+0.6544, swing 1.5 with n>=3, Spearman 0.9980–0.9992, ranks 6–7 swap, hold under 180
+days, capital tiers, worth line 0.4532/0.6175, wait line 0.30, z = 0.08, intervals
+overlap, floor 138/20, Sentora $2.76B, 11 version-alone, RocketSwap $350M, CommunityV3,
+parentProtocol, gas $6 / $4 setup / $8, shortest Ethereum farm $34, no Ethereum Worth).
+README-only claims reproduce (Shift DeFi +4,448% is the largest move; "two seeds, two
+folds each"; cheap-chain farm $9–$18). Dashboard-only claims reproduce (dead-token
+counterfactual 0.1857 / Bridge 0.0884; "ten times its TVL" is TRUE — max multiple 1.0,
+max implied/TVL under 1.0 — while the unclamped max category median is 400.2, so the
+clamp is load-bearing; "above $30 of gas the verdict drops a tier" holds for every
+high-odds row over $30). The pooled statistics live only in the dashboard (+0.02 growth,
+−0.03 chains, t = −0.71, R² 0.14/0.15) while the README states the global Pearsons
+(−0.08 growth, +0.01 chains) — different statistics, both verified, not a contradiction.
+Re-running the earlier iterations' scripts cross-checks their fixes: iteration 38
+111/111, iteration 39 205/205, iteration 41 206/206, iteration 42 307/307, iteration 43
+217/217, iteration 44 237/237, iteration 36b reproduces (median 0.380 vs radar-2 0.380 vs
+OLS 0.374); iteration 40 gives 219 pass and the same 2 known failures as iterations
+44/45 — stale hardcoded size expectations from v1.40 (dossier 648,044 B, dashboard
+37,291 B), not dossier flaws. First run of my own script failed 10 checks — all 10 were
+my script's bugs (round4 instead of 2-decimal rounding; fragments that exist in only one
+file; text the dashboard renders via app.js, not index.html) — fixed and re-run to 0
+failures before any conclusion was drawn; the verification script itself must be verified.
+
+No formula change — board byte-identical (md5 972120dd…), 198 rows, verdicts 107/73/18.
+Dossier text also byte-identical (37,594 B) because dossier text only contains dashboard
+files, not lib/model.ts — but the comment is part of the submitted repo, as iterations
+v1.30, v1.35, v1.38, v1.43 and v1.46 treated model.ts comments. Screenshots: all three
+byte-identical to remote (re-shoot: 1-board and 3-filtered directly identical; 2-detail
+landed 1px lower, pixel-identical after shifting 1px — the known smooth-scroll offset —
+remote bytes restored, no upload). Total improvements since v1.22: 23 (v1.23–v1.47). The
+no-gain streak resets to 0 (iterations 42–46 each found flaws), and the loop continues.
+
 ## v1.46 — 2026-11-29: two code comments state numbers a reader cannot reproduce (iteration 45)
 
 What changed, and why: this iteration was the eighteenth independent confirmation audit

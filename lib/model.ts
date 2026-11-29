@@ -29,7 +29,8 @@
 // run three years with no token belongs to a band where 79% of its peers already have one, so
 // its launch is the exception, not the rule; a protocol under a year old is still in the
 // window where most peers have no token yet. No protocol name is ever special-cased: the same
-// function scores every row, and the same multiple and the same odds table apply to every row.
+// function scores every row, and the same multiple applies to every protocol in a category,
+// and the same odds table applies to every row.
 //
 // What radar-3 drops, and why (audit 2026-11-24, re-run 2026-11-29 on the model's own
 // comparables, held-out on the 119 live-token protocols, two seeds, two folds each): the
