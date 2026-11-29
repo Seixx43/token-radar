@@ -1,3 +1,125 @@
+## v1.44 — 2026-11-29: the exchange counterfactual counts only exchanges with a positive market cap (iteration 43)
+
+What changed, and why: this iteration was the sixteenth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+two focused traces the brief asked for: (a) for EVERY stated interval, range and number
+in the dossier, README and code comments, check not just "is this a rounding of the
+exact value" but "does the exact value lie INSIDE the stated range" (the lesson of
+iteration 42 — the Wilson intervals passed the rounding check but their exact bounds
+fell outside the stated range); (b) whether any number in a code comment
+(`lib/model.ts`, `main.ts`) has never been audited at all. It re-tested everything
+settled (audit-iter43.mjs, 217 checks, 0 failures after the fix) and found one real
+defect, in the same range class as v1.37, v1.39 and v1.43: a stated count whose exact
+value falls outside it.
+
+The defect: the methodology (dashboard/index.html and README.md) says "counting the 9
+exchanges with a recorded market cap as well would put the global median at 0.2138, not
+0.2460". The number 0.2138 is correct — but only under the reading "9 exchanges with a
+POSITIVE market cap". A reader counting exchanges "with a recorded market cap" the way
+the dossier itself uses the word "recorded" gets 11, not 9: phemex and weex record a
+market cap of 0, and the dossier says so two sentences earlier — "14 protocols outside
+the exchanges record a token but a market cap of zero or less — dead tokens" and "(Two
+more dead tokens are exchanges, phemex and weex, left out on that rule too.)" — so
+within the dossier's own vocabulary, phemex and weex DO record a market cap. Counting
+all 11 non-null-mcap exchanges puts the median over 119 + 11 at 0.2046, not the stated
+0.2138 (verified two ways: Node and Python, both 0.2046; the 9 positive are backpack,
+biconomy.com, bitkan, bitkub, gate, mexc, nexo, okx, swissborg; CEX total 56, 45 with
+null market cap). The qualifier the sentence needs already exists in the dossier's
+vocabulary — the sentence two lines above it says "Only protocols whose recorded market
+cap is positive count as comparables" — it was just missing here. Why the earlier
+audits missed it: iterations 25 and 30–42 verified that 0.2138 is the median over 119 +
+9 positive exchanges, but none checked whether "9" is the count a reader gets from the
+words as written; the count, not the median, is what fails.
+
+Fix (dashboard/index.html and README.md, one word each): the sentence now reads
+"counting the 9 exchanges with a positive recorded market cap as well would put the
+global median at 0.2138". No formula change — the board is byte-identical (md5
+972120dd…), 198 rows, verdicts 107/73/18. The dossier text grows by 9 bytes (37,560 B
+→ 37,569 B, still under the 65,536 B cap; dossier md5 b104003e…); the dashboard source
+is 37,300 B, still under 64 KB. Screenshots are byte-identical to remote, no upload
+needed: 1-board.png re-shot byte-identical (the methodology sits below the fold in all
+three shots, so the wording change shows in none of them); 2-detail.png re-shot 1px
+low (the known smooth-scroll landing offset — pixel-identical after a 1px vertical
+shift, 0 differing pixels) and 3-filtered.png differed in 9 pixels by 1/255
+(antialiasing noise) — the remote bytes were restored for both, not uploaded as
+shifted/noisy twins. The no-gain streak RESETS to 0 (iteration 41 found 0, iteration
+42 found 1, this one found 1) — far from the playbook stop rule (3 consecutive
+no-gain iterations). Total improvements since v1.22: 20 (v1.23–v1.44). Note: there is
+no v1.41 or v1.42 — iteration 41 was a no-gain audit and iteration 42's version jumped
+straight to v1.43; v1.44 follows v1.43 sequentially.
+
+The focused trace (a) — containment of every stated range. Every stated interval now
+carries a check that its exact values lie inside it, computed this run (not copied
+from earlier logs): clamp [0.03, 1.0] contains all 8 fat raw medians; the worth line
+0.61 sits inside (0.4532, 0.6175]; the gas line $30 inside [22, 34); the wait line
+0.30 inside [0.2124, 0.4532); all four half-sample odds ranges contain all six half
+extremes (0.62–0.73, 0.58–0.66, 0.42–0.49, 0.16–0.25); the Spearman range
+0.9980–0.9992 contains all six exact half values computed this run (hash 0.998578 /
+0.998978, file-order 0.998007 / 0.998553, even/odd 0.999140 / 0.999032, two Spearman
+procedures agreeing to 6 decimals); the swing "up to 1.5" contains all six split peaks
+computed this run (hash 1.1010 / 1.2214, file 1.1010 / 1.1256, even/odd 0.9701 /
+1.4750, half-to-full and half-to-half); cheap-chain farms $9–$18 and farm positions
+$50–$150 contain their attained min/max; the Wilson bounds 0.153–0.278 / 0.147–0.297
+contain the exact intervals (0.1533, 0.2773) and (0.1471, 0.2966); "0.998 or better"
+contains the minimum exact Spearman 0.998007; the "ten times its TVL" clamp rationale
+is a true bound (max multiple 1.0 < 10) that never binds on this snapshot (0 rows
+clamped). The worth/gas/wait sweeps were re-run correctly this time — varying the
+THRESHOLD, not the row's own odds or gas (an earlier draft of this audit's script
+varied the row's value and produced nonsense: worth 0.6175 flipping 53, gas 22
+flipping 53; the corrected sweeps reproduce iteration 35's numbers exactly: worth
+0.4532 flips 20, 0.6175 flips 0, 0.618/0.62 flip 53; gas 21 flips 22, 22 flips 0, 34
+flips 22; wait 0.2123 flips 7, 0.2124 flips 0, 0.4532 flips 24). The model's
+`verdictFor` has no gas > $30 → Wait branch — high odds on an expensive chain earn a
+small position, not a wait — which the first draft of the sweep script wrongly assumed.
+
+The focused trace (b) — numbers in code comments. Every number in `main.ts`,
+`dashboard/app.js` and `lib/model.ts` comments was checked against a recomputation:
+`main.ts` exits 1 on a board-issue, on fewer than 3 screenshots and on a bad image
+name (three exit(1) calls, not two — the first draft of this audit miscounted), exits
+2 on a missing snapshot, TEXT_MAX_BYTES 65,536, screenshot cap 4 / 524,288 B, image
+names 1–128 chars; `app.js` "122 of the 198 rows carry it" (the legend is computed
+from the board, not hardcoded) and "a category row's category has at least 5
+live-token protocols by construction"; `model.ts` "the top two bands sit at 0.61 and
+above" (0.675, 0.6175), "the coin-flip band at 0.45, and the bottom band at 0.21"
+(rounded 2-decimal stats), "any line in (0.2124, 0.4532) gives the same 198 calls",
+Risk Curators "used to show as 1 (clamped)" (raw median 2.9747, clamped to 1), "13 of
+them: 10 with fewer than 5 live, and Bridge, Canonical Bridge and Liquid Staking with
+5 or more", the 4-decimal odds rounding, LIVE_ROWS 24, INTEGRITY_MOVE_PCT 50 (the
+flag is strictly greater), "exactly the ten fields the sealed input carries", the
+boardIssue gate (steps 3–12, step length 20–600). No comment number failed. Two
+adjacent truths were also re-verified: the multiples table carries 46 category rows
+in data.js with the 47th (global fallback) row appended by app.js at render, and the
+board rows' model fields live under `r.model` in board.json (top-level in data.js) —
+both tripped the first draft of this audit's script, not the dossier.
+
+Cross-checks: the earlier iterations' own audit scripts were re-run against the
+current repo — iter36b (held-out variant claim, seeds 1/123: median 0.380, radar-2
+0.380, OLS 0.374, exit 0), iter38 (111/111), iter39 (205/205), iter40 (221/221),
+iter41 (206/206), iter42 (exit 0) — all pass, so every previous fix still stands.
+Other re-verifications this run: odds bands exact (160/108, 183/113, 139/63, 163/34,
+113/24); global median 0.2460 over 119 (median-of-medians and sorted-pick agree);
+category medians, clamp and census; the independent board rebuild (0 mismatches over
+198 rows, top 10 identical); reader arithmetic from the displayed 4-decimal multiple
++ odds reproduces every implied value to the dollar; the stated verdict rule
+reproduces all 198 verdicts; watchlist 40 with the parent-protocol clause (20
+above-floor rows off it, Sentora $2.76B among them); version-marker rule "after a
+space" with CommunityV3 the only pre-token name ending in a marker without a space
+(the rule without the space requirement would build a 197-row board, not 198);
+hold "(under 180 days)" (stellar-amm 180, strato-cdp 183); age correlation −0.04 on
+the 87 listed comparables (+0.00/−0.01/−0.03 on 119 under null→0/365/mean);
+growth t = −0.71, R² 0.14/0.15 on 119 (OLS, normal equations) and the old 0.09/−0.13
+belonging to the 87-listed subsample; pooled growth +0.02 and chains −0.03 by the
+demeaning procedure; tokenization per band −0.063/−0.007/−0.051/−0.062/+0.135
+(point-biserial, disjoint bands — an earlier draft of this audit's script used
+cumulative bands and failed its own check); dead tokens 14 non-exchange + 2
+exchange (phemex, weex); live table exactly the top 24 of the 119; detail peers
+0 mismatches over 198 rows (global rows show all 119); farm plans 180 × 7 steps,
+18 Wait × 6 steps with the 2027-02-14 re-check; rounded README odds flip 0 verdicts
+and shift implied at most 0.7408%.
+
 ## v1.43 — 2026-11-29: the Wilson 95% intervals state their true bounds (iteration 42)
 
 What changed, and why: this iteration was the fifteenth independent confirmation audit
