@@ -1,3 +1,131 @@
+## v1.34 — 2026-11-29: the version-marker exclusion is stated, and the held-out numbers are split-robust (iteration 33)
+
+What changed, and why: this iteration was the sixth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 32's claims. It re-tested everything settled and found it all reproducing (see
+below), then found two real defects, both in the same class as every fix since v1.29 — a
+stated rule or number that does not reproduce what the board shows. The brief also asked
+for a parameter sweep: every parameter in lib/model.ts checked against the methodology.
+That sweep is what found the first defect.
+
+Defect 1 — the version-marker exclusion is never stated. The model excludes a protocol
+whose name ends in a version marker (V2, v3, 2.0 and the like) — a versioned pool of
+another protocol, not a launch of its own — but the dashboard methodology and the README
+never say so: they list the category exclusion, the whole-word wrapped/staked/staking
+rule and the exchange-name rule, and stop there. The rule binds: 11 pre-token protocols
+are excluded by it alone (aera-v2, aera-v3, bdex-v3, bucket-protocol-v2, bulbaswap-v3,
+metric-v1, potatoswap-v2, privacy-pools-v1, rocketswap-anubis-v2, royco-v2, rysk-v12) —
+each passes every other stated rule, and none is on the board. A reader applying only the
+stated rules builds a 209-row board, not 198, and finds the largest missing row,
+RocketSwap Anubis V2 at $350M of TVL, nowhere. The rule itself comes from the snapshot's
+own README (the watchlist definition, pattern \s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$),
+and the code comment already names it; only the reader-facing text omitted it. The fix
+states it where the reader meets the rule, in the methodology and in the README's
+Assumptions, with the checkable count (11) and the largest example. The sweep confirmed
+every other model parameter IS stated: the clamp [0.03, 1.0], the 5-live floor, the 50%
+integrity line, the 24 live rows, the age bands and odds, the $1 implied floor (which
+never binds — the smallest raw implied value is $490,307), the capital tiers, the hold
+lengths, the weekly gas rates, the $4/$8 setup fee, the worth line 0.61, the wait line
+0.30 and the gas line $30, the $50M floor, and the CEX/wrapped/exchange-name exclusions.
+Two apparent gaps in the sweep turned out not to bind: the 8-name exchange list (every
+pre-token protocol beginning with an exchange name outside the list — Bitstamp, Deribit,
+Gate SOL, HTX, KuCoin, Okcoin, Poloniex, Crypto.com Liquid Staking — is off the board
+already on its CEX or Liquid Staking category), and the sort tie-break (no two board rows
+share an implied value, so the slug tie-break never fires). The watchlist itself cannot
+be rebuilt from the file alone — 20 above-floor protocols pass every checkable rule but
+are not on it — because the snapshot README says the parentProtocol clause is not one of
+the ten fields the file carries; that is the input's own documented limitation, not the
+entry's, and the methodology already says the parentProtocol clause is the only rule
+explaining their absence.
+
+Defect 2 — the held-out numbers reproduce only under one unstated split. The methodology
+says "splitting the snapshot's protocols in half" and then states exact numbers: the
+half-sample odds (README: 0.63/0.72, 0.59/0.65, 0.42/0.49, 0.19/0.23), Spearman 0.9990
+and 0.9986, "one half-sample swaps ranks 6 and 7; the other changes nothing", and the
+half-sample medians swinging "by up to 1.5". All of those were computed under one
+particular split (a hash of the slug, parity), which the dossier never states. Under the
+two natural splits a reader would use — first/second half in file order, and even/odd
+index — the qualitative claims all hold (the odds ordering holds in both halves, the
+fitted odds sit between the two half-sample estimates, the top 10 are the same ten), but
+the exact numbers do not: file-order halves give odds 0.62/0.73, 0.62/0.62, 0.48/0.43,
+0.25/0.17, Spearman 0.9980/0.9986, and the second half swaps ranks 7 and 8 instead of
+changing nothing. And the swing sentence fails outright under its own stated rule: the
+v1.32 fix said a half counts when it holds at least two protocols, but under the
+file-order split one Basis Trading half holds exactly two protocols — the 36.17 outlier
+and one other — whose "median" is their mean, 18.19, so the swing peaks at 17.53, not
+1.5. The fix restates every held-out number in a form that reproduces under all three
+splits: the swing rule is now "at least three protocols of the category — with two, the
+'median' is just their mean, which a single outlier dominates" (under that rule the peak
+is 1.1010 under the hash and file-order splits and 1.4750 under even/odd, by either
+definition of swing — half-to-half or half-to-full — so "up to 1.5" stands everywhere);
+the top 10 are "the same ten protocols (the order changes by at most one adjacent swap —
+one half swaps ranks 6 and 7, two rows both near $87M)"; Spearman is "0.998 or better
+(Spearman 0.998–0.999)"; and the README's half-sample odds are ranges across the three
+splits (0.62–0.73, 0.58–0.66, 0.42–0.49, 0.17–0.25), with the fitted odds inside every
+range. Changed in dashboard/index.html and README.md only — the model, the board and the
+verdicts are untouched.
+
+Re-verified in the same audit, all with own computations (verify-iter33.mjs, 41 checks,
+0 fails): the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175,
+(139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; the bottom two bands
+indistinguishable, two-proportion z = −0.076, Wilson 95% (0.15–0.28) vs (0.15–0.30), and
+the no-date band sits z = −4.00 from the coin-flip band); the comparables are 119 with a
+global median of 0.2460 (sort-pick and quickselect agree, 0.245988); the counterfactuals
+stand (global median 0.1857 counting the 14 dead non-CEX tokens, 0.1725 counting all 16,
+0.2138 counting the 9 exchanges, Bridge 0.0884, with 2 Bridge dead tokens; Multichain
+among the 14; the smallest live market cap $48,331); the board rebuilds identically from
+an independent reimplementation of the rankable rule, the multiples, the odds and the
+verdicts (0 mismatches on all 198 rows; reader arithmetic from the displayed 4-decimal
+multiple and odds reproduces every implied value to the dollar, worst gap $0; verdicts
+107/73/18 with 0 mismatches; the top 10 are as stated, ranks 6 and 7 Bittensor dTAO
+$86,907,188 and BitFi Basis $86,853,263; the watchlist is 40/40 on the board; all 40
+watchlist rows pass the full rankability rule); the gas figures hold (shortest Ethereum
+farm $34, 0 Ethereum rows earn the top verdict out of 57, cheap-chain 30-day farms $9–$18
+over 87 rows); the floor split is 138/20 with Sentora at $2.76B; the integrity flags are
+7 (the largest Shift DeFi +4,448%); the "coin flip" sentence reaches exactly the 24 rows
+of the 0.4532 band; the 7 no-date rows and 11 3-years-or-more rows are all Wait; the live
+table is exactly the top 24 of the 119 (Rain $2.65B, 24th Merlins Seal $43.8M, the 6
+missing from the overall top 24 exactly the 6 CEX); the growth rejection re-runs on the
+119 (r = −0.08, pooled within-category +0.04 under both the pooled-Pearson (≥2 live) and
+the weighted-mean (≥8 live, Fisher-z 0.0405) procedures, chains +0.01, OLS R² 0.09 with or
+without growth, beta −0.0033, t = −0.13 under both normal-equations and FWL procedures;
+the age correlation is −0.04 under both fractional-year and integer-day age; the
+tokenization correlations by age band reproduce the stated −0.063/−0.007/−0.051/−0.062/
++0.135 as point-biserial correlations of 7-day growth against the has-token indicator
+within each band when protocols with no 7-day figure are excluded, 5/5 — with nulls
+counted as 0 they match only 3/5, so the null handling is the procedure, not a dossier
+error, and the numbers themselves appear nowhere in the entry); the detail-view peers
+reproduce every stated multiple (0 mismatches of 198; the global set is 119); the
+multiples table census is 13 zero-live + 25 thin + 8 fat, with 15 thin and 5 fat
+categories ranked, 10 thin and 3 fat (Bridge, Canonical Bridge, Liquid Staking) with live
+protocols but no board row; 122 of 198 rows use the global median; 0 board rows use a
+clamped multiple; Basis Trading's largest ratio is 36.17 with median 0.6544; 272 protocols
+record a token but carry no market-cap figure at all; no exchange-named comparable sits
+outside CEX. The Wait rows carry 6-step monitoring plans (all 18 mention the 2027-02-14
+re-check, none carries deposit/wallet/weekly-action language) and the farm rows 7 steps;
+every farm step states the recomputed gas, hold, capital and setup fee. The rendered DOM
+was checked too (check-iter33-dom.py): every new sentence renders in the methodology, the
+old sentences are gone, the multiples table has 47 rows, the board 198 rows, the legend
+reads "122 of 198 rows", Sentora's detail shows 122 rows (3 model + 119 peers), 0 console
+errors.
+
+No formula change: the board is byte-identical to v1.19–v1.33 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Dossier 647,234 B (text 36,765 B, < 65,536 B), dashboard source
+36,496 B (< 64 KB), no URLs in HTML attributes or JS imports. Screenshots re-shot
+1440×900, each ≤ 512 KiB (147,747 / 159,004 / 150,007 B), 0 console errors; only
+3-filtered.png differs from remote.
+
+Context, arrived while this iteration ran (grade-watch 2026-11-29 07:17 WIB): the live
+entry v1.22 "True Evidence" was judged at a 70.58% win rate (90% interval 65.14–76.03%),
+rank 16,477 of 22,306, prize rank 16,328, record 6W/4D/2L, status finished,
+prize-eligible, provisional — +16.29 points vs v1.19 (54.29%; the intervals do not
+overlap, so this is a real improvement), +14.78 vs v1.16 (55.80%), −5.09 vs v1.13
+(75.67%, intervals overlap, so not conclusively below v1.13). The grade changes nothing
+about this audit's task: the 12 improvements accumulated since v1.22 still wait for
+perfection and quota recovery before any submit.
+
 ## v1.33 — 2026-11-29: the verdict rule is stated completely (iteration 32)
 
 What changed, and why: this iteration was the fifth independent confirmation audit the

@@ -93,17 +93,17 @@ wrong sign, age correlates −0.04, chains +0.01 — and a fitted log-linear reg
 rank correlation, so the model keeps the median and spends its one extra term on the launch
 odds, which the median cannot express. Both fitted terms were tested held-out the same way:
 splitting the snapshot's protocols in half, the launch-odds ordering held in both halves
-(under 1 year 0.63/0.72, 1–2 years 0.59/0.65, 2–3 years 0.42/0.49, 3 years or more
-0.19/0.23), with the fitted odds between the two half-sample estimates; and the category
+(under 1 year 0.62–0.73, 1–2 years 0.58–0.66, 2–3 years 0.42–0.49, 3 years or more
+0.17–0.25, across three different half-splits), with the fitted odds between the two half-sample estimates; and the category
 medians survive outliers — one live Basis Trading protocol records a ratio above 36, and the
 category's median is still 0.6544 — while the smallest categories' medians are noisy (their
-half-sample medians swing by up to 1.5, counting a half only when it holds at least two
-protocols of the category — a single protocol's ratio is not a median), which is why a category
+half-sample medians swing by up to 1.5, counting a half only when it holds at least three
+protocols of the category — with two, the 'median' is just their mean, which a single outlier
+dominates), which is why a category
 with fewer than 5 live protocols falls back to the global median. And the ranking does not hang on the exact fitted
 odds: recomputing every implied value with the odds from either half-sample leaves the top 10
-the same ten protocols (one half-sample swaps ranks 6 and 7 — Bittensor dTAO and BitFi Basis, both near
-$87M; the other changes nothing), and the whole board's order correlates 0.999 with the fitted order (Spearman 0.9990
-and 0.9986 for the two halves). The 7-day change and the chain count are still shown
+the same ten protocols (the order changes by at most one adjacent swap — one half swaps ranks 6 and 7,
+Bittensor dTAO and BitFi Basis, both near $87M), and the whole board's order correlates 0.998 or better with the fitted order (Spearman 0.998–0.999). The 7-day change and the chain count are still shown
 on the board as facts, but they are not model inputs.
 
 The board also flags its own shaky numbers: 7 of the 198 rows moved more than 50% in 7 days
@@ -127,7 +127,9 @@ evidence for how much to discount a moved TVL.
 - Wrapped, staked and bridged products of tokens that already trade are not launch candidates
   and are left off the board (Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking,
   Restaked BTC and CEX categories; a name carrying wrapped, staked or staking; a name beginning
-  with an exchange's name). The watchlist passes that rule already, so the floor is untouched.
+  with an exchange's name; a name ending in a version marker — V2, v3, 2.0 and the like — which
+  is a pool of another protocol, not a launch of its own). Eleven pre-token protocols are left
+  off on the version rule alone, the largest RocketSwap Anubis V2 at $350M of TVL. The watchlist passes that rule already, so the floor is untouched.
   The floor is a size line, not the board's edge: of the 158 board rows outside the watchlist,
   138 sit below the $50M floor and 20 sit above it (rank 1, Sentora at $2.76B, among them), and
   the board ranks them anyway.
