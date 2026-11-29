@@ -1,3 +1,184 @@
+## Iteration 50 — 2026-11-29: v1.50 — "live-token" without the outside-CEX qualification in four places the v1.48 fix never reached (twenty-third full audit)
+
+What happened: this iteration was the twenty-third independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps first,
+check very carefully, submit only when it is perfect") — a re-audit from scratch
+with its own computations, two independent procedures wherever a number can be
+computed two ways (Node sort-pick vs quickselect, Python statistics.median), a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes,
+and the fresh angle the brief asked for: continue the new flaw class from
+iteration 49 (terms whose literal reading a reader checks as wrong; "no / never
+/ always" claims; misleading precision; wrong baselines; self-serving
+definitions) with new counterexamples — terms used with two meanings, above all
+"live-token" (the 119 comparables vs the 128 positive-mcap protocols vs the 144
+protocols recording a token). audit-iter50.mjs runs 209 checks, 0 failures after
+the fix, and found 1 real text flaw, in four places. That resets the no-gain
+streak to 0 (iteration 48 found 0, iteration 49 found 1, iteration 50 found 1),
+so the no-gain count is 0 of 3 toward the playbook stop rule. Total improvements
+since v1.22: now 26 (v1.23–v1.50).
+
+The flaw — the unqualified term "live-token protocols" where a number or a
+set-composition depends on it, the same flaw class v1.48 fixed in the rendered
+global-median span ("(median over 119 live-token protocols)" → "…outside the
+CEX category", because a reader counting "live-token protocols" gets 128, whose
+median is 0.2138, not 0.2460). The v1.48 fix never reached four more occurrences
+of the identical unqualified term, in two files:
+1. lib/model.ts header, the formula definition itself: "the median over ALL
+   live-token protocols instead, ~0.2460 here". A reader counting ALL
+   live-token protocols gets 128, median 0.2138 — not "~0.2460" (13% off, far
+   beyond "~").
+2. dashboard/app.js globalPeers comment: "Every live-token protocol in the
+   snapshot, by market cap: the set the global median is taken over". The
+   function returns 119; a reader counting the snapshot gets 128. This comment
+   IS in the dossier text (the dossier is built from the dashboard files).
+3. dashboard/app.js peers comment: "for the global fallback, every live-token
+   protocol in the snapshot — the 119 the global median is taken over". It
+   explicitly equates the snapshot-wide set with 119; the snapshot holds 128.
+   Also in the dossier text.
+4. lib/model.ts peers field doc: "Every live-token protocol by category, so a
+   detail view can show the peers its multiple comes from." The map holds 119;
+   a reader counting by category gets 128.
+Verified two ways (Node and high-precision Python, statistics.median agreeing):
+128 positive-mcap protocols → median 0.2138; 119 non-CEX → 0.2460; and under
+the widest natural reading, all 144 token-recording protocols with a recorded
+mcap → 0.1689 — also not 0.2460. So the flaw holds under every reading of the
+unqualified term. Fix (the dossier's own qualification, the exact phrase from
+README:39 / index.html:100 / app.js:55): "outside the CEX category" in all four
+places. The pattern is the one from v1.45/v1.46: v1.45 fixed the dashboard and
+README "13 categories" sentence but missed the buildRadar comment carrying the
+same flaw; here v1.48 fixed the rendered span but missed these comments carrying
+the same unqualified term. No formula change — board byte-identical
+(md5 972120dd…), 198 rows, verdicts 107/73/18.
+
+What the full audit re-verified (audit-iter50.mjs, own reimplementation, no
+import of lib/model.ts): snapshot 758 protocols as of 2026-11-14, 40 watchlist,
+floor $50M, 10 fields, no parentProtocol; comparables 119 (live 128);
+global median 0.245988 by sort-pick and by quickselect, rounding to 0.2460;
+counterfactuals 0.2138 (128), 0.2046 (119+11 recorded-mcap exchanges), 0.1857
+(119+14 dead), 0.1725 (119+16); all five odds bands with exact counts
+(160/108, 183/113, 139/63, 163/34, 113/24); board rebuild matches
+out/board.json on all 198 rows (slug, implied, multiple, odds, source, rank);
+reader arithmetic reproduces every implied value to the dollar from the
+displayed round-4 multiple and odds; verdicts 107/73/18 and the stated verdict
+rule reproduces all 198; line sweeps by varying the threshold (worth 0.4532→20
+flips, 0.6175→0, 0.618→53, 0.61→0; gas 21→22, 22→0, 34→22, 30→0; wait
+0.2124→0, 0.2123→7, 0.4532→24, 0.30→0); tiers actually used (capital
+162/31/5/0, hold 49/31/118, weekly gas 57/29/112, setup $8 on exactly 5 rows);
+floor split 138/20, asterisk 122, watchlist rebuild from checkable conditions
+60 (all 40 in it), watchlist minimum TVL $51,272,081; version rule (11
+exclusions alone, largest RocketSwap Anubis V2 $350,253,227; CommunityV3 the
+only no-space marker; no x.y.z); EXCHANGE_START redundant (board identical
+without it), WRAPPED_WORD excludes 5 alone, all six NOT_A_LAUNCH categories
+load-bearing (Bridge +21, Canonical Bridge +15, Liquid Staking +24, Liquid
+Restaking +3, Restaked BTC +2, CEX +38; CEX holds 56 protocols, 45 null-mcap);
+Wilson 95% intervals (0.1533, 0.2773) and (0.1471, 0.2966) — stated bounds
+contain them; pooled z bottom-vs-bottom −0.0762 → 0.08, 3y+ vs coin-flip
+−4.5382 → −4.5, no-date vs coin-flip −3.9993 → −4.0; age correlation −0.04 on
+the 87 listed comparables (LOG age — the procedure matters: on 119, raw age
+gives +0.00/−0.01/−0.03 for null→0/365/mean, log age gives +0.03/−0.01/−0.03;
+the dossier's stated −0.04 uses log age on the 87, as iteration 38's log
+should have said); growth correlation −0.08 and chains +0.01 on 119; growth
+regression on 119 (R² 0.14/0.15, t = −0.71) and on 87 (R² 0.09/0.09, beta
+−0.0033, t = −0.13); pooled +0.02 growth / −0.03 chains / −0.05 age
+(demeaning, raw age); tokenization per band all near zero (max |r| 0.135);
+held-out in three splits (all four odds ranges in all six halves, fitted odds
+between half estimates, top 10 same with max one adjacent swap, Spearman
+inside 0.9980–0.9992 under two procedures, swing ≤1.5 under the n≥3 rule in
+both definitions); categories (board 33 = 13 zero-live + 15 thin + 5 fat; 53
+snapshot; 34 with live; multiples table 46 — fat 8 / thin 25 / zero-live 13;
+'Used as' = "no board row" on exactly 13 rows; every table multiple matches an
+independent computation; 14 live no-board-row categories incl. CEX, 13 outside
+CEX; 6 with neither board row nor live); live 24 = top 24 of 119, top 24 of
+128 differs (CEX exclusion load-bearing); union of peers 119; peer median
+(rounded, clamped) = stated multiple on all 198 rows; farm steps (Wait 6
+entries, farm 7; re-check 2027-02-14 on all 18 Wait rows; verdict-step numbers
+reproduce on all 198 rows; Wait gas-independent at $1 and $999); integrity
+flag 7; Shift DeFi rank 66, +4448.4747% largest move; Basis Trading median
+0.6544 with exactly one live above ratio 36; data.js summary fields (board
+198, watchlist 40, early 158, live 24, global 0.246/119, integrity 7,
+multiples 46, launch_odds max_days 364/729/1094) and data.js rows identical
+with board.json on shared fields (0 mismatches); dossier limits (text 38,125
+bytes < 65,536 — bytes, not characters: the text is full of multi-byte
+em-dashes and ×; dashboard source 37,856 bytes < 64 KB; no URLs in JS / HTML
+attributes / CSS imports; screenshots 1440×900 ≤512 KiB).
+
+The dual-meaning trace (Part C), investigated and set aside with reasons:
+- "chain", first vs any (v1.49's class): re-verified — first-chain Ethereum 57
+  rows / 0 Worth, any-chain Ethereum 98 rows / 33 Worth, ranks 2–5 all list
+  Ethereum and earn Worth; the v1.49 fix stands in both files and the old
+  wording is gone; shortest first-chain-Ethereum farm $34, attained by exactly
+  30 rows; cheap-chain 30-day farms 87 rows, gas $9–$18 min and max attained;
+  every farm row's stated gas reproduces from its FIRST chain. One cosmetic
+  observation, not a flaw: predict-fun is the only farm plan that never NAMES
+  its chain (the prediction branch in actionFor omits it), so 197 of 198 farm
+  plans name the chain and one does not — but both of predict-fun's chains
+  (Binance, Blast) price $2/week, so its $14 reproduces under EVERY chain
+  reading, and the README states plans derive from the first chain. No number
+  is wrong and no reconstruction fails (the iteration 49 test), so it is not
+  fixed — a one-word change to one step's text would churn board.json for no
+  checkable gain.
+- "board" in the live section ("the board shows the market's own value for
+  them"): iteration 48's set-aside re-verified — the sentence sits in the live
+  section above the live table, the next sentence says "this table", and the
+  lede states the ranked board is all pre-token.
+- "category" scopes: the multiples-table sentence states its scope (board
+  categories + the 13 no-board-row ones); "13 with no live-token protocol" +
+  "15 with fewer than 5" are scoped to board-ranked categories and disjoint
+  (13/15/5 = 33).
+- "multiple": the board uses 6 distinct multiples (0.1324, 0.1914, 0.246,
+  0.2748, 0.3424, 0.6544); 122 rows use the global multiple, 76 a category
+  multiple; the v1.47 header fix stands.
+- "watchlist": all 40 slugs rank; minimum TVL $51,272,081 above the floor.
+- "ranked": the board is every rankable protocol in the snapshot (198).
+- "token-bearing": 4 occurrences (lede, methodology multiple definition,
+  "tested three ways", model.ts header) — none states a count or a median of
+  the token-bearing set (the only nearby digit is the "at least 5" threshold,
+  and the median in that same sentence is qualified "outside the CEX
+  category").
+- "exchanges" vs "the CEX category": both readings of "outside the exchanges"
+  give the same 119, because only the 9 named exchanges have a positive mcap.
+- app.js "13 of the 46 categories" comment: correct in its stated scope (the
+  table; CEX is not among the 46).
+- The live-token occurrences that are NOT flaws, with reasons: the
+  categoryMultiples comment defines the term in place ("Live-token here means
+  the snapshot records a token with a positive market cap; exchanges are left
+  out, as the Live token view leaves them out"); the categoryPeers comment
+  defines the filter by reference ("the same filter the multiples use");
+  model.ts:9 ("The snapshot's live-token protocols are kept apart…") and
+  main.ts:5 carry no number; the global-median span, the comparables
+  sentences, the liveRows comment and the buildRadar comment are all already
+  qualified (v1.48/v1.46 fixes stand); the detail-view multiple note is
+  self-consistent with the peer table it introduces (category_live_n peers
+  listed below it).
+Cross-checks of previous iterations' scripts (re-run): iter47 246/246, iter44
+237/237, iter43 217/217, iter42 307/307, iter41 206/206, iter39 205/205,
+iter36b reproduces (median 0.380 vs radar-2 0.380 vs OLS 0.374); iter48 fails
+only on 3 stale hardcoded size expectations from before v1.49 (dossier text
+38,097 vs 38,107 bytes, total 648,590 vs 648,600, index.html 13,533 vs 13,543
+— the +10 bytes are the v1.49 wording fix, far below every cap), not dossier
+flaws; iter38 fails only on the known lede note, deliberately recorded as a
+failure by that script and adjudicated as a set-aside. My own audit script
+needed 8 fixes before it could be trusted (peer-median check compared a raw
+median with a rounded, clamped multiple; the verdict-step check demanded gas
+and hold from Wait rows, whose verdict step states neither; the dossier-text
+check measured characters instead of bytes; two phrase checks broke on line
+wraps; one search string had a swapped quote and paren; the bridge action
+says "into X", not "on X"; a naive token-bearing regex flagged the "at least
+5" threshold; two line-index checks shifted after the header rewrap) — the
+iterations 30–49 lesson holds: verify the verifier, and never trust a first
+run (this script's first run failed 12 checks; 8 were its own bugs, 4 the
+flaw above).
+
+Verification: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out (board md5
+972120dd… unchanged, data.js unchanged, dossier md5 4108c1cd…, 648,618 B, text
+38,125 bytes < 65,536; dashboard source 37,856 B < 64 KB; 0 URLs in HTML
+attributes/CSS/JS imports); re-shoot with shots.py (0 console errors, all
+1440×900, each ≤512 KiB); screenshots: 1-board and 3-filtered byte-identical
+to remote (md5 ddcea740… / 0b6d384b…); 2-detail re-shoot landed 1px lower
+(pixel-perfect after shifting 1px, 0 pixels different — the known
+smooth-scroll offset), so the remote bytes were restored, not uploaded as a
+shifted twin. No screenshot upload needed.
+
 ## Iteration 49 — 2026-11-29: v1.49 — "no Ethereum protocol earns it" is false for 33 protocols that list Ethereum (twenty-second full audit)
 
 What happened: this iteration was the twenty-second independent confirmation

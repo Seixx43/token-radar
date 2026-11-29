@@ -14,7 +14,8 @@
 //
 //   multiple(C) = median mcap_usd / tvl_usd over the live-token protocols of category C
 //                 (same median for every row of C; when C has fewer than 5 live-token
-//                 protocols, the median over ALL live-token protocols instead, ~0.2460 here),
+//                 protocols, the median over all live-token protocols outside the CEX
+//                 category instead, ~0.2460 here),
 //                 clamped to [0.03, 1.0]
 //   odds(age)   = the share of the snapshot's protocols in the same age band that still
 //                 record no token (the peers' record: under 1 year 0.675, 1-2 years 0.6175,
@@ -192,7 +193,7 @@ export interface RadarData {
   integrity_flagged: number;
   rows: RadarRow[];
   live: LiveRow[];
-  /** Every live-token protocol by category, so a detail view can show the peers its multiple comes from. */
+  /** Every live-token protocol outside the CEX category, by category, so a detail view can show the peers its multiple comes from. */
   peers: Record<string, LiveRow[]>;
 }
 

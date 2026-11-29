@@ -199,8 +199,8 @@
 
   /* ---------- detail view ---------- */
   var detailEl = document.getElementById('detail');
-  /* Every live-token protocol in the snapshot, by market cap: the set the global
-     median is taken over, for rows whose category has too few live protocols. */
+  /* Every live-token protocol outside the CEX category, by market cap: the set
+     the global median is taken over, for rows whose category has too few live protocols. */
   function globalPeers() {
     var all = [];
     Object.keys(R.peers || {}).forEach(function (c) { all = all.concat(R.peers[c]); });
@@ -222,10 +222,10 @@
       (r.age_days === null ? ' (no listing date, so its own band’s share is used)' : ' (age ' + r.age_days + ' days)');
     /* The peers the multiple comes from: for a category multiple, the live-token
        protocols of the row's own category; for the global fallback, every
-       live-token protocol in the snapshot — the 119 the global median is taken
-       over. Showing the category's few for a global row lists comparables whose
-       median is not the multiple the row states: for the top three rows, one
-       peer at 2.9747 against a stated 0.246. */
+       live-token protocol outside the CEX category — the 119 the global median
+       is taken over. Showing the category's few for a global row lists
+       comparables whose median is not the multiple the row states: for the top
+       three rows, one peer at 2.9747 against a stated 0.246. */
     var peers = r.multiple_source === 'global' ? globalPeers() : ((R.peers && R.peers[r.category]) || []);
     /* The peer set is never empty, so there is no empty case to fall back to: a global
        row shows all 119 live-token protocols, and a category row's category has at
