@@ -391,7 +391,10 @@ export function isPreToken(p: SnapshotProtocol): boolean {
  * Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool,
  * and not a wrapped, staked or bridged product of a token that already trades. The watchlist's
  * rows are added before this check and are never filtered by it; every watchlist row passes this
- * rule already, so the floor is untouched.
+ * rule already, so the floor is untouched. The watchlist itself cannot be rebuilt from the
+ * snapshot: its rule has a parent-protocol clause, and parentProtocol is not one of the
+ * snapshot's ten fields — the 20 above-floor protocols the list leaves out pass every checkable
+ * condition, so the clause is the only one that can keep them off it.
  */
 export function isRankable(p: SnapshotProtocol): boolean {
   return (

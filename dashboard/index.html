@@ -148,7 +148,12 @@
     line, not the board's edge: of the 158 board rows outside the watchlist, 138 sit below the
     $50M floor and 20 sit above it — rank 1 itself, Sentora at $2.76B, is one of the 20 — and
     the board ranks them anyway, because the floor is where the house's reading started, not
-    where the board stops. The 7-day TVL change and
+    where the board stops. The 20 are off the watchlist on the one condition the snapshot
+    cannot check: each of them passes every checkable watchlist condition — size, no token, no
+    version marker, no wrapped, staked or bridged product — so the parent-protocol clause is
+    the only one left that can keep them off it, and parentProtocol is not one of the ten
+    fields the snapshot carries, so the watchlist cannot be rebuilt from the snapshot alone;
+    it is read as the house left it. The 7-day TVL change and
     the chain count are shown on the board as facts, but they are not model inputs: tested three
     ways on the token-bearing protocols, neither moves the ranking — a fitted log-linear
     regression (adding 7-day growth leaves R² essentially unchanged, 0.14 without it and

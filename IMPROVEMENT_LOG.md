@@ -1,3 +1,153 @@
+## v1.37 — 2026-11-29: the watchlist states why its 20 above-floor rows are off it, and the held-out odds range states its true floor (iteration 37)
+
+What changed, and why: this iteration was the tenth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 36's claims. It re-tested everything settled and found two real defects, both in
+the same class as every fix since v1.29 — a stated number that does not reproduce under the
+procedure the dossier itself implies.
+
+The first defect: the watchlist's 40 does not reproduce from the stated rules. The
+snapshot's own README states the watchlist rule (TVL at or above the floor; gecko_id and
+symbol null; no version marker; category not Bridge, Canonical Bridge, Liquid Staking,
+Liquid Restaking, Restaked BTC or CEX; no whole word wrapped, staked or staking; no
+exchange-start name; and DefiLlama records no parent protocol for it) — and the dossier
+itself cites that rule ("the watchlist's own exclusion list, from the snapshot's README").
+Rebuilding the watchlist from every checkable condition gives 60 protocols, not 40: all 40
+on the list pass, and so do the 20 above-floor rows the list leaves out (Sentora at $2.76B
+among them — the audit lists all 20: arcus-perps, avant-avusd, azverse-perps, bitfi-basis,
+cian-yield-layer, circle-gateway, defi-saver-asset-management, extended-perps,
+figure-markets-exchange, figure-markets-prime, ipor-fusion, loopscale-lending, mellow-core,
+nado-spot, polymarket-international, sentora-curator, solv-strategies, stellar-defi-hub,
+theo-network-thusd, usdcx). All 60 are pre-token too (mcap null as well), so no other
+condition can explain the 20: the only watchlist condition the snapshot cannot check is
+the parent-protocol clause, and parentProtocol is not one of the ten fields the snapshot
+carries. The dossier never mentioned parentProtocol anywhere — not in the methodology, not
+in the README, not in the model comment — while its floor paragraph discussed the 20 at
+length ("138 sit below the $50M floor and 20 sit above it — rank 1 itself, Sentora at
+$2.76B, is one of the 20 — and the board ranks them anyway") without ever saying why the
+watchlist leaves them out. The fix states the deduction where the 20 are discussed, in the
+methodology and in the README's Assumptions, and in the model comment on isRankable: the 20
+are off the watchlist on the parent-protocol clause, the only condition left that can keep
+them off it, and since parentProtocol is not one of the snapshot's ten fields the watchlist
+cannot be rebuilt from the snapshot alone; it is read as the house left it.
+
+The second defect, minor: the README's held-out odds range for the 3-years-or-more band,
+"0.17–0.25", does not contain every half-sample odds. Under the file-order split (contiguous
+halves, the split whose Spearman 0.9980/0.9986 reproduces the logged values), the second
+half's 3-years-or-more odds are 14 of 83 = 0.1687 — below the stated 0.17 floor by 0.0013
+(direct count, confirmed two ways; the other three bands' minima sit just above their
+floors, 0.6203, 0.5833 and 0.4203, so the ranges were 2-decimal roundings of the extrema and
+0.1687 rounds to 0.17 — but the dossier states the range without "rounded", and a reader
+recomputing exactly finds a value outside it). The fix widens the floor to "0.16–0.25" in
+the README, true under both the strict and the rounded reading. The ranges appear only in
+the README, not in the methodology, so no dashboard change was needed for this one.
+
+Re-verified in the same audit, all with own computations (audit-iter37.mjs, audit-iter37b.mjs,
+audit-iter37c.mjs): the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) =
+0.6175, (139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; the bottom two bands
+indistinguishable, two-proportion z = −0.076, Wilson 95% (0.15–0.28) vs (0.15–0.30), and the
+no-date band sits z = −4.00 from the coin-flip band; 79% of the 3-years-or-more band already
+have a token); the comparables are 119 with a global median of 0.2460 (sort-pick and
+quickselect agree, 0.245988); the counterfactuals stand (global median 0.1857 counting the
+14 dead non-CEX tokens, 0.1725 counting all 16, 0.2138 counting the 9 exchanges, Bridge
+0.5567 → 0.0884 with its 2 dead tokens; the smallest live market cap $48,331; Basis
+Trading's largest ratio 36.17 with median 0.6544; 272 protocols record a token but no market
+cap figure at all); the board rebuilds identically from an independent reimplementation of
+the rankable rule, the multiples, the odds and the verdicts (0 mismatches on all 198 rows;
+reader arithmetic from the displayed 4-decimal multiple and odds reproduces every implied
+value to the dollar, worst gap $0; verdicts 107/73/18 with 0 mismatches; the top 10 are as
+stated, ranks 6 and 7 Bittensor dTAO $86,907,188 and BitFi Basis $86,853,263; no two rows
+share an implied value; the $1 implied floor never binds — the smallest raw implied value
+is $490,307; 0 board rows use a clamped multiple; 122 of 198 rows use the global median);
+the stated verdict rule reproduces all 198 verdicts, and the sweeps hold per-row (worth
+(0.4532, 0.6175] — 0.4532 flips 20, 0.6175 flips 0, 0.618 flips 53; gas [22, 34) — 21 flips
+22, 22 flips 0, 34 flips 22; wait [0.2124, 0.4532) — 0.2123 flips 7, 0.2124 flips 0, 0.4532
+flips 24; the rounded wait line 0.45 flips 0); the README's rounded 2-decimal odds
+(0.68/0.62/0.45/0.21, the exact half-up roundings of 0.675/0.6175/0.4532/0.2086, the no-date
+band left exact at 0.2124) flip no verdict and move no implied value by more than 0.74%
+(superearn, 0.7408%); the $1/$2 weekly-gas ambiguity flips no verdict either way ($1 chains
+are exactly Tron, Solana and Bitcoin); the gas figures hold (shortest Ethereum farm $34, 0
+Ethereum rows earn the top verdict out of 57, cheap-chain 30-day farms $9–$18 over 87 rows;
+stellar-amm at 180 days and strato-cdp at 183 hold 45 days); the floor split is 138/20 with
+Sentora at $2,757,585,593 ($2.76B); the integrity flags are 7 (the largest Shift DeFi
++4,448.4747%, which rounds to 4,448%; Anemoy Capital fell 72.7093%, which rounds to 73%);
+the live table is exactly the top 24 of the 119 (Rain $2,646,363,290, 24th Merlins Seal
+$43,782,431, the 6 missing from the overall top 24 exactly the 6 CEX); the version-marker
+rule verifies (11 exclusions, largest RocketSwap Anubis V2 at $350,253,227; CommunityV3 the
+only pre-token name ending in a marker with no space, on the board at rank 88 with implied
+$4,023,172; the stated rule with "after a space" builds 198 rows, without it 197); the
+watchlist is 40/40 rankable and on the board; the held-out numbers reproduce under all three
+splits (hash parity, contiguous file-order halves, index parity — confirmed as the right
+splits by the Spearman values 0.9990/0.9986, 0.9980/0.9986, 0.9991/0.9990, matching the
+logged ones under both Spearman procedures): the odds ordering holds in both halves of every
+split, the fitted odds sit between the two half-sample estimates, the half odds sit inside
+the stated ranges (with the 3-years-or-more floor now 0.16), the top 10 are the same ten in
+every half with at most one adjacent swap (one half swaps ranks 6 and 7 under every split),
+Spearman is 0.998–0.999 in every half under both the Pearson-on-ranks and the 6Σd²
+procedures, and the median swing under the n≥3 rule peaks at 1.4750 (even/odd, half-to-half,
+Bridge), 1.2214 (hash, half-to-half, Dexs) and 1.1256 (file-order, half-to-half, Dexs), with
+half-to-full peaks at most 1.1010 — all within "up to 1.5" under both swing definitions
+(the swing is the absolute move of a half-sample median in ratio units, confirmed by the
+logged peaks reproducing exactly under that definition; an earlier relative-move reading of
+this audit's own script was the script's error, not the dossier's); the growth rejection
+re-runs on the 119 (r = −0.08, chains +0.01, age −0.04 under both integer-day and
+fractional-year age, pooled within-category +0.02 under both the demeaned-deviations and the
+sums-of-squares procedures (0.0176), pooled chains −0.03 and pooled age −0.05; the OLS R²
+0.14/0.15 with t = −0.71 on the 119, and the old 0.09/−0.13 numbers confirmed as the
+87-listed subsample's, absent from the text since v1.36; the tokenization correlations by
+age band reproduce the stated −0.063/−0.007/−0.051/−0.062/+0.135 as point-biserial
+correlations of 7-day growth against the has-token indicator within each band with nulls
+excluded); the detail-view peers reproduce every stated multiple (0 mismatches of 198; the
+global set is 119); the multiples table census is 13 zero-live + 25 thin + 8 fat, with 15
+thin and 5 fat categories ranked, 10 thin + 3 fat (Bridge, Canonical Bridge, Liquid Staking)
+with live protocols but no board row, and the "Used as" labels match the recomputation; the
+Wait rows carry 6-step monitoring plans (all 18 mention the 2027-02-14 re-check, none tells
+the reader to deposit or farm) and the farm rows 7 steps, every step stating its recomputed
+gas, hold, capital and setup fee, all steps 20–600 characters; the snapshot carries 0
+null-category protocols, so the '(no category)' table case never arises; no TVL or implied
+value sits in the usd() $1000.0M/$1000.0K rounding band; the dossier text is exactly the
+dashboard source (index.html + app.js + app.css), 37,515 B of text, with 3 images.
+
+Observations that are NOT gaps, investigated and set aside: the detail view's displayed
+intermediate (TVL × multiple, rounded to whole dollars) times the displayed odds is $1 off
+the implied value on 26 of 198 rows — the stated formula is TVL × multiple × odds, which
+reproduces exactly from the displayed TVL, multiple and odds (worst gap $0), and the $1 is
+the inevitable rounding of the intermediate the dossier already discloses ("Values are
+rounded to whole dollars"); there is no whole-dollar display of the intermediate that
+composes exactly, so nothing is fixed. The Bridge multiple's median of displayed (4-decimal)
+peer ratios is 0.5568 against the stated 0.5567 — a rounding-boundary artifact (the true
+median is 0.55673087, the two middle ratios 0.12500687 and 0.98845488), and Bridge has no
+board row so its peers are never displayed; no reader can observe it. The Age column shows
+"6.0mo" for both 179 and 180 days — display rounding to 0.1 month, while the hold rule is
+stated in days ("under 180 days") and the farm plan states the hold in days. The farm plan's
+"under $3 of gas for the first transaction" is an approximate design number for funding a
+fresh wallet (a plain transfer, cheaper than the $6 contract action), stated nowhere the
+methodology prices a transfer and contradicted by nothing.
+
+No formula change: the board is byte-identical to v1.19–v1.36 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Verification, all after the fix: the rebuild is clean (exit 0: 758
+protocols, 40 watchlist, 198 rows); the dossier is 647,999 B with 37,515 B of text (cap
+65,536 B); the dashboard source is 37,246 B (cap 64 KB) with no URLs in HTML attributes or
+imports; the screenshots are 3 × 1440×900 (147,747 / 159,004 / 150,014 B, all ≤ 512 KiB)
+with 0 console errors; the DOM check renders the new parentProtocol sentence, the multiples
+table has 47 rows, the board 198, the legend reads "122 of 198 rows", Sentora's detail
+shows its 3 formula rows plus all 119 peers, and a Wait row's detail shows 6 steps with the
+2027-02-14 re-check. All three screenshots re-render byte-identical to the remote (verified
+by direct cmp with hashes computed here: 1-board sha256 772fd0d5…, 2-detail 6375696a…,
+3-filtered 3ecaddbe…), so nothing needs uploading this iteration.
+
+Context: the live entry v1.22 "True Evidence" was judged at a 70.58% win rate (90%
+interval 65.14–76.03%), rank 16,477 of 22,306, prize rank 16,328, record 6W/4D/2L,
+status finished, prize-eligible, provisional — +16.29 points vs v1.19 (54.29%; the
+intervals do not overlap, so this is a real improvement), +14.78 vs v1.16 (55.80%),
+−5.09 vs v1.13 (75.67%, intervals overlap, so not conclusively below v1.13). The grade
+changes nothing about this audit's task: the 15 improvements accumulated since v1.22 still
+wait for perfection and quota recovery before any submit. Iteration 36 was the first no-gain
+iteration; iteration 37 found 2 real gaps, so the run of no-gain iterations resets to 0
+toward the playbook stop rule (3 iterations with no meaningful gain).
+
 ## Iteration 36 — 2026-11-29: no-gain audit — the held-out variant claim re-run on the 119, and nothing else to fix (ninth full audit)
 
 What happened, and why there is no v1.37: this iteration was the ninth independent

@@ -94,7 +94,7 @@ rank correlation, so the model keeps the median and spends its one extra term on
 odds, which the median cannot express. Both fitted terms were tested held-out the same way:
 splitting the snapshot's protocols in half, the launch-odds ordering held in both halves
 (under 1 year 0.62–0.73, 1–2 years 0.58–0.66, 2–3 years 0.42–0.49, 3 years or more
-0.17–0.25, across three different half-splits), with the fitted odds between the two half-sample estimates; and the category
+0.16–0.25, across three different half-splits), with the fitted odds between the two half-sample estimates; and the category
 medians survive outliers — one live Basis Trading protocol records a ratio above 36, and the
 category's median is still 0.6544 — while the smallest categories' medians are noisy (their
 half-sample medians swing by up to 1.5, counting a half only when it holds at least three
@@ -133,4 +133,9 @@ evidence for how much to discount a moved TVL.
   ends in a version marker with no space before it, so it is ranked. The watchlist passes that rule already, so the floor is untouched.
   The floor is a size line, not the board's edge: of the 158 board rows outside the watchlist,
   138 sit below the $50M floor and 20 sit above it (rank 1, Sentora at $2.76B, among them), and
-  the board ranks them anyway.
+  the board ranks them anyway. The 20 are off the watchlist on the one condition the snapshot
+  cannot check: each of them passes every checkable watchlist condition — size, no token, no
+  version marker, no wrapped, staked or bridged product — so the parent-protocol clause is the
+  only one left that can keep them off it, and parentProtocol is not one of the ten fields the
+  snapshot carries, so the watchlist cannot be rebuilt from the snapshot alone; it is read as
+  the house left it.
