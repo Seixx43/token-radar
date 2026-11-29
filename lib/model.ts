@@ -365,7 +365,9 @@ export function integrityFlag(protocol: SnapshotProtocol): string | null {
   return `TVL ${dir} ${Math.abs(ch).toFixed(0)}% in 7 days — this implied value rests on a TVL that just ${what}; treat it with care.`;
 }
 
-/** DefiLlama's version-marker rule: a name ending in a release is a pool of another protocol. */
+/** DefiLlama's version-marker rule: a name ending in a release — a space followed by a version
+    marker — is a pool of another protocol. The space matters: CommunityV3 ends in V3 with no
+    space before it, so it is ranked. */
 const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
 
 /**
@@ -486,7 +488,8 @@ function capitalFor(p: SnapshotProtocol): number {
   return 50;
 }
 
-/** How long to hold, from the protocol's age: younger protocols get a longer qualifying window. */
+/** How long to hold, from the protocol's age: younger protocols get a longer qualifying window.
+    Under six months is under 180 days — a protocol 180 days old already counts as six months. */
 function holdDaysFor(age: number | null): number {
   if (age === null) return 30;
   if (age < 180) return 60;

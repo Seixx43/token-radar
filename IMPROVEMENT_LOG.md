@@ -1,3 +1,154 @@
+## v1.35 — 2026-11-29: the version-marker rule states its space, the worth line states its exact band values, the hold states its day count, and the pooled correlation states its procedure (iteration 34)
+
+What changed, and why: this iteration was the seventh independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 33's claims. It re-tested everything settled and found it all reproducing (see
+below), then found four real defects, all in the same class as every fix since v1.29 — a
+stated rule or number that does not reproduce what the board shows. The brief also asked
+for a trace of every exclusion/filter rule in lib/model.ts against the methodology, and
+for any held-out number that reproduces only under one unstated procedure.
+
+Defect 1 — the version-marker rule as stated excludes a row that is on the board. The
+methodology (and the README) said a protocol "whose name ends in a version marker (V2, v3,
+2.0 and the like) is not ranked", with no qualification — but the code's rule requires the
+marker to follow a space (`\s(V\d+...|v\d+...|\d+\.\d+)$`, the snapshot README's own
+pattern). One board row ends in a version marker with no space before it: CommunityV3
+(Dexs, rank 88, implied $4,023,172). A reader applying only the stated rule builds a
+197-row board, not 198, and finds no explanation for the missing row. The fix states the
+space where the reader meets the rule ("ends in a version marker after a space") and names
+the one exception (CommunityV3 is the one pre-token name that ends in a version marker
+with no space before it, so it is ranked). The 11 version-rule-only exclusions from v1.34
+re-verify exactly, RocketSwap Anubis V2 ($350M TVL) still the largest. The same sweep
+confirmed the other exclusion rules agree with their statements: the generic
+"begins with an exchange's name" and the 8-name code list agree on every row (every
+pre-token name beginning with an exchange name outside the list — Bitrue, Bitstamp,
+Deribit, HTX, Korbit, KuCoin, LBank, Okcoin, Poloniex, Crypto.com Liquid Staking, Gate SOL
+— is off the board already on its CEX or Liquid Staking category); the whole-word
+wrapped/staked/staking rule agrees (no board row carries the whole word; Valantis stHYPE
+Restaking carries "Restaking", which is not the whole word "staking", so the stated rule
+and the code agree on including it); the watchlist is 40/40 rankable.
+
+Defect 2 — the worth line's rounded endpoints overstate the identical-verdict interval.
+The methodology (and the README) said "the odds line sits between the coin-flip band
+(0.45) and the 1–2-year band (0.62), where any line gives the same 198 calls". The true
+interval is (0.4532, 0.6175]: a line at 0.451, 0.453 or 0.4532 flips 20 verdicts (the
+cheap-gas rows of the 0.4532 band), and a line at 0.618, 0.619 or 0.62 flips 53 (the
+0.6175-band rows drop out of Worth). The rounded endpoints overstate the interval on both
+sides, so the claim as literally stated is false at its own endpoints — a reader testing
+the stated upper endpoint 0.62 finds 53 of 198 verdicts different. The fix states the
+exact band values, (0.4532) and (0.6175). The wait-line sentence keeps its (0.45): that
+one is true as stated, since every line between the bottom band and 0.45 lies inside the
+true wait interval [0.2124, 0.4532) — and writing (0.4532) there would be wrong, because
+a line of exactly 0.4532 would flip the 24 coin-flip-band rows to Wait.
+
+Defect 3 — "under six months old" does not pin the hold for two rows. The hold rule is
+60 days under six months, 45 under a year, 30 otherwise, but "six months" in days is
+never stated: 6×30 = 180 days (the code's rule) versus 6 calendar months (≈184 days
+before the 2026-11-14 snapshot). Two board rows sit in the gap — stellar-amm (180 days)
+and strato-cdp (183 days) — and under the calendar reading both would hold 60 days with
+$22 of gas instead of the stated 45 days and $18 (their verdicts, Worth farming, do not
+flip either way). The fix states the day count: "under six months old (under 180 days)".
+No board row sits exactly on a capital tier, and "under a year" is exact at 365 days.
+
+Defect 4 — the pooled within-category correlation "+0.04" reproduces only under one
+procedure, and the previous audit's claim that it reproduces under two was wrong. The
+methodology states "within-category correlations (pooled +0.04)" with no procedure named.
+The standard pooled procedure — demeaning both variables within each category and pooling
+the deviations over the 119 protocols — gives +0.02 (0.0176, computed two ways, and
+confirmed by re-running iteration 33's own pooled-Pearson block: 0.0176). The +0.04
+reproduces only under the Fisher-z weighted mean restricted to the 6 categories with at
+least 8 live protocols (0.0405; the plain weighted mean there is 0.0391), while the
+Fisher-z mean over categories with at least 3 live protocols gives +0.07 (0.0669) —
+iteration 33's own pooledWithin() returns 0.0669, and its check `pooled +0.04` FAILS on
+re-run, so the v1.34 log's claim that the number reproduces under both procedures was
+incorrect. The fix states the standard procedure's value with the procedure named:
+"(pooled +0.02, demeaning both variables within each category and pooling the
+deviations)". The conclusion is unchanged under every procedure tried (+0.02 to +0.07 —
+all near zero, and growth still has no within-category signal).
+
+Re-verified in the same audit, all with own computations (audit-iter34.mjs, 77 checks,
+3 fails — the three defects above, plus the pooled issue found in follow-up analysis):
+the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) =
+0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; the bottom two bands indistinguishable,
+two-proportion z = −0.076, Wilson 95% (0.15–0.28) vs (0.15–0.30)); the comparables are
+119 with a global median of 0.2460 (sort-pick and quickselect agree, 0.245988); the
+counterfactuals stand (global median 0.1857 counting the 14 dead non-CEX tokens, 0.1725
+counting all 16, 0.2138 counting the 9 exchanges, Bridge 0.5567 → 0.0884, with 2 Bridge
+dead tokens; the smallest live market cap $48,331); the board rebuilds identically from
+an independent reimplementation of the rankable rule, the multiples, the odds and the
+verdicts (0 mismatches on all 198 rows; reader arithmetic from the displayed 4-decimal
+multiple and odds reproduces every implied value to the dollar, worst gap $0; verdicts
+107/73/18 with 0 mismatches; the top 10 are as stated, Sentora $418,891,040 to OnRe
+$52,413,938, ranks 6 and 7 Bittensor dTAO $86,907,188 and BitFi Basis $86,853,263; the
+watchlist is 40/40 on the board; no two rows share an implied value, so the slug
+tie-break never fires; the $1 implied floor never binds — the smallest raw implied value
+is $490,307); the gas figures hold (shortest Ethereum farm $34, 0 Ethereum rows earn the
+top verdict out of 57, cheap-chain 30-day farms $9–$18 over 87 rows; the $1/$2 weekly-gas
+split flips no verdict either way a reader guesses it — $1 chains are Tron, Solana and
+Bitcoin, everything else $2 — and every farm row's step 0 states its recomputed total
+gas); the floor split is 138/20 with Sentora at $2,757,585,593; the integrity flags are 7
+(the largest Shift DeFi +4,448%); the "coin flip" sentence reaches exactly the 24 rows
+of the 0.4532 band; the 7 no-date rows and 11 3-years-or-more rows are all Wait; the live
+table is exactly the top 24 of the 119 (Rain $2,646,363,290, 24th Merlins Seal
+$43,782,431, the 6 missing from the overall top 24 exactly the 6 CEX); the verdict-line
+sweeps hold (worth (0.4532, 0.6175], gas [22, 34), wait [0.2124, 0.4532)); the held-out
+numbers reproduce under all three splits (hash parity, file order — which equals slug
+order in the frozen file — and even/odd index): the odds ordering holds strictly in both
+halves of every split, the fitted odds sit between the two half-sample estimates in all
+four bands of every split, the half odds sit inside the stated ranges (0.62–0.73,
+0.58–0.66, 0.42–0.49, 0.17–0.25), the top 10 are the same ten in every half with at most
+one adjacent swap (one half swaps ranks 6 and 7 under every split), Spearman is
+0.998–0.999 in every half under both the Pearson-on-ranks and the 6Σd² procedures
+(0.9990/0.9986 hash, 0.9980/0.9986 file-order, 0.9991/0.9990 even/odd), and the median
+swing under the n≥3 rule peaks at 1.4750 (even/odd, half-to-half, Bridge) and 1.2214
+(hash, half-to-half, Dexs) — all within "up to 1.5" under both swing definitions
+(half-to-half and half-to-full); note the v1.34 log's secondary claim that the peak is
+1.1010 "by either definition" was imprecise — 1.1010 is the half-to-full peak, while the
+half-to-half peaks are 1.2214 (hash) and 1.1256 (file-order); the dossier itself only
+claims "up to 1.5", which stands. The growth rejection re-runs on the 119 (r = −0.08,
+chains +0.01, OLS R² 0.09 with or without growth, beta −0.0033, t = −0.13 under both
+normal-equations and FWL procedures; the age correlation is −0.04 under both
+fractional-year and integer-day age; the tokenization correlations by age band reproduce
+the stated −0.063/−0.007/−0.051/−0.062/+0.135 as point-biserial correlations of 7-day
+growth against the has-token indicator within each band with nulls excluded, 5/5). The
+detail-view peers reproduce every stated multiple (0 mismatches of 198; the global set is
+119); the multiples table census is 13 zero-live + 25 thin + 8 fat, with 15 thin and 5
+fat categories ranked, 10 thin + 3 fat (Bridge, Canonical Bridge, Liquid Staking) with
+live protocols but no board row; 122 of 198 rows use the global median; 0 board rows use
+a clamped multiple; Basis Trading's largest ratio is 36.17 with median 0.6544; 272
+protocols record a token but carry no market-cap figure at all; no exchange-named
+comparable sits outside CEX. The Wait rows carry 6-step monitoring plans (all 18 mention
+the 2027-02-14 re-check, none carries deposit/wallet/weekly-action language) and the farm
+rows 7 steps.
+
+No formula change: the board is byte-identical to v1.19–v1.34 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Verification, all after the fixes: the audit script re-run with the
+corrected statements encoded gives 80 checks, 0 fails (the version-marker rule with the
+space reproduces the 198-row board with 0 code-only rows; the stated hold rule reproduces
+all 180 farm rows' holds, including stellar-amm 180 → 45 days and strato-cdp 183 → 45
+days; the stated worth-line endpoints are the true interval bounds — 0.4532 flips 20,
+0.6175 flips 0, 0.618/0.62 flip 53). The rebuild is clean (exit 0: 758 protocols, 40
+watchlist, 198 rows); the dossier is 647,466 B with 36,988 B of text (cap 65,536 B);
+the dashboard source is 36,719 B (cap 64 KB) with no URLs in HTML attributes or
+imports; the screenshots are 3 × 1440×900 (147,747 / 159,004 / 150,014 B, all ≤ 512 KiB)
+with 0 console errors; the DOM check renders all four fixes, the old sentences are
+gone, the multiples table has 47 rows, the board 198, the legend reads "122 of 198
+rows", and CommunityV3's detail view shows 14 rows (3 model + 11 Dexs peers — Dexs is
+a fat category, so its peers are its own 11, not the 119 global). Only 3-filtered.png
+differs from the remote (the v1.34 upload); 1-board.png and 2-detail.png re-render
+byte-identical to it.
+
+Context, arrived while this iteration ran (grade-watch 2026-11-29 07:17 WIB): the live
+entry v1.22 "True Evidence" was judged at a 70.58% win rate (90% interval 65.14–76.03%),
+rank 16,477 of 22,306, prize rank 16,328, record 6W/4D/2L, status finished,
+prize-eligible, provisional — +16.29 points vs v1.19 (54.29%; the intervals do not
+overlap, so this is a real improvement), +14.78 vs v1.16 (55.80%), −5.09 vs v1.13
+(75.67%, intervals overlap, so not conclusively below v1.13). The grade changes nothing
+about this audit's task: the 13 improvements accumulated since v1.22 still wait for
+perfection and quota recovery before any submit.
+
 ## v1.34 — 2026-11-29: the version-marker exclusion is stated, and the held-out numbers are split-robust (iteration 33)
 
 What changed, and why: this iteration was the sixth independent confirmation audit the

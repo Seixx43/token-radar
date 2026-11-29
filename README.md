@@ -68,11 +68,11 @@ times. The verdict prices gas, so no Ethereum protocol earns the top verdict: a 
 there costs about $6 (plus a $4 setup transaction, $8 for a $150 or larger position), and even the shortest farm runs about $34 of gas against a $50–$250
 position, while the same farm on a cheap chain costs $9–$18. That is the verdict working as
 designed — the chain is part of the farm's cost. The plan's other numbers are design choices,
-not fitted from the snapshot: the hold runs 60 days for a protocol under six months old, 45
+not fitted from the snapshot: the hold runs 60 days for a protocol under six months old (under 180 days), 45
 days under a year, 30 days otherwise; the capital scales with TVL ($50 under $100M, $100 to
 $1B, $150 to $5B, $250 above) so the position stays small relative to the protocol; the top
 verdict needs launch odds of 0.61 or more and the whole farm's gas at or under $30 — the odds
-line sits between the coin-flip band (0.45) and the 1–2-year band (0.62), where any line gives
+line sits between the coin-flip band (0.4532) and the 1–2-year band (0.6175), where any line gives
 the same 198 calls. The wait is the bottom band's call:
 the 3-years-or-more band (0.2086) and the no-listing-date band (0.2124) are the same call,
 not two — the two odds are statistically indistinguishable (two-proportion z = 0.08, and
@@ -127,9 +127,10 @@ evidence for how much to discount a moved TVL.
 - Wrapped, staked and bridged products of tokens that already trade are not launch candidates
   and are left off the board (Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking,
   Restaked BTC and CEX categories; a name carrying wrapped, staked or staking; a name beginning
-  with an exchange's name; a name ending in a version marker — V2, v3, 2.0 and the like — which
+  with an exchange's name; a name ending in a version marker after a space — V2, v3, 2.0 and the like — which
   is a pool of another protocol, not a launch of its own). Eleven pre-token protocols are left
-  off on the version rule alone, the largest RocketSwap Anubis V2 at $350M of TVL. The watchlist passes that rule already, so the floor is untouched.
+  off on the version rule alone, the largest RocketSwap Anubis V2 at $350M of TVL. CommunityV3 is the one pre-token name that
+  ends in a version marker with no space before it, so it is ranked. The watchlist passes that rule already, so the floor is untouched.
   The floor is a size line, not the board's edge: of the 158 board rows outside the watchlist,
   138 sit below the $50M floor and 20 sit above it (rank 1, Sentora at $2.76B, among them), and
   the board ranks them anyway.

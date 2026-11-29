@@ -140,9 +140,10 @@
     candidates and are left off the board, and neither is a versioned pool of another protocol:
     a protocol whose category is Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking,
     Restaked BTC or CEX, whose name carries a whole word wrapped, staked or staking, whose name
-    begins with an exchange's name, or whose name ends in a version marker (V2, v3, 2.0 and the
+    begins with an exchange's name, or whose name ends in a version marker after a space (V2, v3, 2.0 and the
     like) is not ranked. Eleven pre-token protocols are left off on the version rule alone, the
-    largest RocketSwap Anubis V2 at $350M of TVL. The
+    largest RocketSwap Anubis V2 at $350M of TVL. CommunityV3 is the one pre-token name that
+    ends in a version marker with no space before it, so it is ranked. The
     watchlist itself passes that rule already, so the floor is untouched. The floor is a size
     line, not the board's edge: of the 158 board rows outside the watchlist, 138 sit below the
     $50M floor and 20 sit above it — rank 1 itself, Sentora at $2.76B, is one of the 20 — and
@@ -152,7 +153,7 @@
     ways on the token-bearing protocols, neither moves the ranking — a fitted log-linear
     regression (adding 7-day growth leaves R² at 0.09, and the fitted growth coefficient is
     statistically indistinguishable from zero, t = −0.13), within-category correlations
-    (pooled +0.04), and
+    (pooled +0.02, demeaning both variables within each category and pooling the deviations), and
     growth against tokenization within every age band (all near zero). The board also flags its
     own shaky numbers: <span id="integrity-count"></span>, and each is marked on the board and
     in its detail view, because an implied value built on a TVL that just jumped or collapsed
@@ -160,11 +161,11 @@
     snapshot gives no evidence for how much to discount a moved TVL.</p>
     <p>The farm plan's numbers are design choices, not fitted from the snapshot, and they are
     stated here so they can be judged as such. The hold runs 60 days for a protocol under six
-    months old, 45 days under a year, 30 days otherwise — a younger protocol has less history,
+    months old (under 180 days), 45 days under a year, 30 days otherwise — a younger protocol has less history,
     so the plan gives it more weeks of qualifying activity. The capital scales with TVL ($50
     under $100M, $100 to $1B, $150 to $5B, $250 above) so the position stays small relative to
     the protocol. The top verdict needs launch odds of 0.61 or more and the whole farm's gas at or
-    under $30: the odds line sits between the coin-flip band (0.45) and the 1–2-year band (0.62),
+    under $30: the odds line sits between the coin-flip band (0.4532) and the 1–2-year band (0.6175),
     where any line gives the same 198 calls, and above $30 of gas the verdict drops a tier — which
     is why no Ethereum protocol earns it. The gas itself is approximate (about $6 a weekly action
     on Ethereum, $1–$2 elsewhere, plus a $4 setup transaction — $8 for a $150 or larger position —
