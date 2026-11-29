@@ -36,7 +36,7 @@ implied = TVL × multiple(category) × launch odds(age)
 
 - **multiple(category)** — the median `mcap_usd / tvl_usd` of the live-token protocols in the
   same category. When a category has fewer than 5 live-token protocols, the median over all
-  live-token protocols is used instead (0.2460 here). Rows using it are marked * in the
+  live-token protocols outside the CEX category is used instead (0.2460 here). Rows using it are marked * in the
   board's Multiple column (122 of the 198 rows). The multiples table lists every category
   the board ranks, including the 13 with no live-token protocol at all and the 15 with
   fewer than 5, shown with the global median, marked *. It also lists the 13 categories outside the CEX category with
@@ -79,7 +79,7 @@ not two — the two odds are statistically indistinguishable (two-proportion z =
 their 95% intervals overlap almost entirely) — so the line, 0.30, sits between that band and the
 coin-flip band (0.45), where any line gives the same 198 calls. A wait is not a farm with
 a different label: the 18 wait rows get a monitoring plan
-instead — watch for a token or points program, the three triggers that would change the call,
+instead — watch for a token or points program, the three triggers to re-run the call on,
 a dated re-check three months after the snapshot, what to do with a position already held,
 and a log of the decision — because a plan that says "don't lock capital here" and then tells
 the reader to deposit would contradict its own verdict.

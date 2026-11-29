@@ -623,7 +623,7 @@ export function farmSteps(
           : `Verdict: wait — launch odds ${odds} in the ${oddsBand} band with no token, so don't lock capital here; check back in a few months instead.`;
   // A wait is a monitoring plan, not a farm: the steps must not tell the reader to do the
   // very thing the verdict warns against. So a Wait row gets no wallet, no deposit, no weekly
-  // actions and no hold — it gets a watch, the triggers that would change the call, a dated
+  // actions and no hold — it gets a watch, the triggers to re-run the call on, a dated
   // re-check, what to do with a position already held, and a log of the decision.
   if (verdict === 'Wait') {
     const recheck = new Date(`${asOf}T00:00:00Z`);

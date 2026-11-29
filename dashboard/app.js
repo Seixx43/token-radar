@@ -52,7 +52,7 @@
     'implied = TVL × multiple(' + 'category' + ') × launch odds   ·   model ' + R.model_version +
     '   ·   snapshot ' + R.as_of;
   document.getElementById('global-mult').textContent = exact(R.global_multiple) +
-    ' (median over ' + R.global_live_n + ' live-token protocols)';
+    ' (median over ' + R.global_live_n + ' live-token protocols outside the CEX category)';
   /* The asterisk in the Multiple column is defined here, where the board shot can
      see it: 122 of the 198 rows carry it, and until now nothing on the page said
      what it meant. The count is computed from the board, so it cannot go stale. */
@@ -119,8 +119,15 @@
       }).join('');
     }
     var filteredOn = qEl.value.trim() !== '' || catEl.value !== '' || chainEl.value !== '' || watchEl.checked;
+    /* The note counts what the section shows: with fewer than ten rows the
+       filtered list has no "ten largest" to name, and with none it has no
+       largest at all — the old text claimed ten whatever the filters showed. */
     top10NoteEl.textContent = filteredOn
-      ? 'The ten largest implied values among the ' + list.length + ' protocols the filters show, with the farm call for each.'
+      ? (list.length === 0
+        ? 'No protocols match the current filters.'
+        : list.length < 10
+          ? 'The largest implied values among the ' + list.length + ' protocols the filters show, with the farm call for each.'
+          : 'The ten largest implied values among the ' + list.length + ' protocols the filters show, with the farm call for each.')
       : 'The ten largest implied values on the board, with the farm call for each. The full ranked board follows below.';
   }
   document.getElementById('top10-table').addEventListener('click', function (ev) {
@@ -253,7 +260,7 @@
       '<h3>Farm plan</h3>' +
       '<ol class="steps">' + r.farm_steps.map(function (s, i) { return '<li' + (i === 0 ? ' class="verdict-step"' : '') + '>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       '<h3>Priced against: ' + (r.multiple_source === 'global'
-        ? 'live-token protocols in every category (the global set)'
+        ? 'the global set of live-token protocols'
         : 'live-token ' + esc(cat(r.category)) + ' protocols') + '</h3>' +
       peerRows;
     detailEl.hidden = false;

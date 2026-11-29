@@ -1,3 +1,107 @@
+## v1.48 — 2026-11-29: the dashboard's own rendered text states four claims a reader cannot reproduce (iteration 47)
+
+What changed, and why: this iteration was the twentieth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+focused trace the brief asked for: iteration 46 traced every code comment and every
+README-vs-dashboard divergence, so trace now the text the dashboard RENDERS through
+app.js (not index.html) — every runtime string the page shows (stats, formula, the
+global-median span, legend, integrity count, top-10 note, board count, board cells,
+detail view, farm plan, odds/multiples/live tables) — do the rendered numbers and
+claims reproduce, and do they agree with index.html and the README? It re-tested
+everything settled (audit-iter47.mjs, 246 checks, 0 failures after the fix) and found
+four real defects, all in text the page renders at runtime — the same flaw classes as
+v1.44/v1.45 (a set name stated without its scope qualifier) and v1.38 (one part of the
+entry contradicting another).
+
+Defect 1 — the global-median span (app.js, rendered into the methodology paragraph):
+"(median over 119 live-token protocols)". A reader counting "live-token protocols" by
+the dossier's own vocabulary (mcap_usd > 0) gets 128, whose median is 0.2138, not
+0.2460 (verified two ways: median over 128 = 0.2138, over the 119 outside CEX =
+0.2460). The correctly scoped twin already exists in the dossier ("the 119 comparables
+are the live-token protocols outside the CEX category") — it was just missing here.
+Fix (app.js, one span): "(median over 119 live-token protocols outside the CEX
+category)". The same unqualified set name also stood in the README ("the median over
+all live-token protocols is used instead (0.2460 here)") and in the methodology clause
+in index.html ("or the median over all token-bearing protocols, [span]") — both fixed
+with the same qualifier. The lede's "token-bearing protocols in its own category" was
+deliberately left alone: the comparables definition in the same methodology paragraph
+defines the exclusion, and the counterfactual sentence makes it concrete.
+
+Defect 2 — the top-10 note (app.js renderTop10): with any filter on, it unconditionally
+wrote "The ten largest implied values among the N protocols the filters show, with the
+farm call for each." — false whenever N < 10 (and N = 0). The bug is reachable in the
+live dashboard: 26 of the 33 board categories have fewer than 10 rows, the smallest
+has 1 (Collateral Markets, OTC Marketplace), and a search with no match shows 0. Fix
+(app.js, count-aware note): N >= 10 keeps "The ten largest implied values among the N
+protocols the filters show"; N < 10 says "The largest implied values among the N
+protocols the filters show"; N = 0 says "No protocols match the current filters."
+The unfiltered note is unchanged.
+
+Defect 3 — the detail-view heading "Priced against" (app.js): global rows rendered
+"live-token protocols in every category (the global set)". The global peer set spans
+33 distinct categories, not every category (46 table categories, 53 snapshot
+categories — verified from the snapshot). Fix (app.js, one heading): "the global set
+of live-token protocols". Screenshot impact: none — the heading sits below the fold in
+the 2-detail screenshot (see verification below).
+
+Defect 4 — the Wait-plan wording (README + the farmSteps comment in lib/model.ts):
+both called the three re-run triggers "triggers that would change the call", while the
+rendered watch step says "a launch announcement is the only event that changes this
+call" — and on the model's own numbers the rendered step is right: a Wait verdict is
+gas-independent (verdictFor odds <= 0.30 -> Wait for any gas, verified at gas $1 and
+$999), and triggers 2 (TVL moves > 50%) and 3 (a younger protocol launches in the
+same category) move TVL/implied, never the odds band, so they cannot change a Wait
+verdict; only a token launch changes the call. Fix (README + model.ts comment):
+"the three triggers to re-run the call on". Weaker than defects 1–3, but a wording
+contradiction between the entry's own texts, the same kind as the v1.38 "then six
+steps" fix.
+
+Audit notes. The first run of audit-iter47.mjs gave 216 pass / 30 fail; 23 of the
+failures were bugs in the verification script itself, fixed in the script, not the
+dossier (the same lesson as iterations 30–46): the 119+11 counterfactual mixed the
+14 dead non-exchange tokens into the 11 exchanges with a recorded market cap (the
+0.1725 it computed is the 119+16 value from v1.31); the gas check ran over all rows
+instead of the sentence's scope (30-day cheap-chain farms, $9–$18); the held-out
+test refit the multiples per half as well as the odds, but the dossier's stated
+procedure refits only the odds ("recomputing every implied value with the odds from
+either half-sample"); the file-order split was written as i % 2, which is the
+even/odd split (file-order is the first half vs the second half of the file); the
+only-CEX check counted live protocols in the 119 (which exclude CEX by definition)
+instead of the 128; the Sentora expectation was $419.0M (the usdShort rounding) where
+the rendered usd() value is $418.9M on $418,891,040; the Shift DeFi expectation was
++4448.0% where change_7d 4448.4747 renders +4448.5% (and +4448% at 0 decimals, as
+the README states). After those fixes the script runs 246/246, with the 7 failing
+checks exactly the four defects above. Cross-checks of the earlier iterations'
+scripts, re-run this iteration: iter38 111/111, iter39 205/205, iter41 206/206,
+iter42 307/307, iter43 217/217, iter44 237/237, iter45 291/291, iter46 366/366,
+iter36b reproduces (median 0.380 vs radar-2 0.380 vs OLS 0.374); iter40 219 pass,
+2 fail — both stale hardcoded size expectations from v1.40 (dossier 648,044 B,
+dashboard 37,291 B), not dossier flaws. The held-out claims hold in all six
+half-samples across the three splits under the corrected script (Spearman
+0.9980–0.9992, top 10 the same ten with at most one adjacent swap, swing <= 1.5
+under the n>=3 rule, half odds inside 0.62–0.73 / 0.58–0.66 / 0.42–0.49 /
+0.16–0.25, fitted no-date odds 0.2124 between the half estimates in all three
+splits). No formula change — board byte-identical to v1.19–v1.47 (md5 972120dd…),
+198 rows, verdicts 107/73/18.
+
+Verification: rebuild out/ twice (MAKEFUN_OUTPUT_DIR=out), 758 protocols, 40
+watchlist, 198 rows; dossier 648,590 B, text 38,097 B (< 65,536); dashboard source
+37,828 B (< 64 KB); 0 URLs in HTML attributes/CSS imports/JS; re-shoot 0 console
+errors; all three screenshots 1440x900, each <= 512 KiB, byte-identical to remote
+(md5 1-board ddcea740b7d3344024c79459e8a4f87f, 2-detail
+6f6acb1a39066c79445d48ec0cae422e, 3-filtered 0b6d384b70f767713524b37380665236) — NO
+screenshot upload needed. The re-shoot's 2-detail landed 1px lower than remote
+(smooth-scroll offset; pixel-perfect after shifting 1px, 0 differing pixels) and
+3-filtered differed in 9 channel-samples by 1/255 (antialiasing noise at two text
+edges), so the remote bytes were restored, per the established rule — and the
+1px-shift test proves the defect-3 heading change is below the fold in the
+2-detail screenshot, which is why it shows no content change. No-gain streak:
+RESET to 0 (iterations 42, 43, 44, 45, 46 and 47 each found flaws; 3 consecutive
+no-gain audits are needed for the playbook stop rule).
+
 ## v1.47 — 2026-11-29: the model header states one multiple for every row (iteration 46)
 
 What changed, and why: this iteration was the nineteenth independent confirmation audit
