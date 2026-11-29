@@ -1,3 +1,91 @@
+## Iteration 36 — 2026-11-29: no-gain audit — the held-out variant claim re-run on the 119, and nothing else to fix (ninth full audit)
+
+What happened, and why there is no v1.37: this iteration was the ninth independent
+confirmation audit the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first,
+check very carefully, submit only when it is perfect") — a re-audit from scratch with its
+own computations, two independent procedures wherever a number can be computed two ways,
+not a repeat of iteration 35's claims. It re-tested everything settled (94 checks, 0
+fails — audit-iter36.mjs) and traced every statistical number in the methodology and
+README to the sample and procedure that produces it, with a focused trace on the one
+claim no audit had ever re-run on the model's own comparables. It found NO meaningful
+gap. That is reported honestly here, with no cosmetic change made: this is the first
+no-gain iteration toward the playbook stop rule (3 iterations with no meaningful gain).
+
+The focused trace — the held-out variant claim. The README and the model comment say
+"Tested held-out on the 119 live-token protocols (two seeds, two folds each), the 7-day
+growth multiplier, the maturity bonus and the per-chain bonus add nothing to the ranking
+... and a fitted log-linear regression overfits (its coefficients flip sign between
+folds). The category median alone ties every variant held-out on rank correlation." The
+only script that ever ran that test, audit-model.mjs (2026-11-23), ran it on 128
+protocols — CEX included — with an upper-median definition (the middle value of a
+sorted even-length list, not the mean of the two middle values the model uses). No audit
+had ever re-run it on the 119. This iteration replicated the design exactly (same seeds
+7 and 42, same LCG shuffle, same fixed radar-2 terms, same OLS with category dummies)
+on the 128 — reproducing audit-model.mjs's numbers exactly (Spearman 0.499/0.473/0.483,
+0.376/0.370/0.287, 0.512/0.504/0.429, 0.349/0.374/0.372) — and then on the 119, with
+the model's true median and with the upper median, plus two extra seeds (1, 123) as a
+robustness probe (audit-iter36b.mjs). The conclusion holds on the 119: mean Spearman
+across the four folds is median 0.386 vs radar-2 0.387 vs OLS 0.328 (seeds 7/42), and
+median 0.380 vs radar-2 0.380 vs OLS 0.374 (seeds 1/123); radar-2 beats the median in
+2 of 4 folds by at most 0.026 and loses the other 2 by up to 0.032 — a tie within noise
+— and the OLS never beats the median on the dossier's seeds. Mean RMSE-log also favours
+the median (2.388 vs 2.409 vs 2.440). The median definition does not change the
+conclusion (upper median on the 119: 0.382 vs 0.382 vs 0.328). And the flip-sign claim
+is stronger on the 119 than on the 128: under the dossier's design all three OLS
+coefficients flip sign across the four folds (change_7d −,+,+,−; log_age +,−,+,−;
+chains −,+,−,+), while on the 128 only log_age and chains flipped (change_7d was
+negative in all four folds). So the comment's "re-run 2026-11-29 on the model's own
+comparables" is now literally true, and the claim it supports stands unchanged.
+
+The rest of the statistical trace, all reproducing: the pooled within-category
+correlations for the other two candidate terms under the same demeaning procedure the
+dossier names for growth — chains −0.03 and age −0.05 (two procedures agree) — and no
+per-category correlation for either is significant (largest |t| 1.17 for chains in Dexs,
+1.61 for growth in Bridge with n=6). The Fisher-z weighted mean over categories with
+≥8 live protocols gives +0.16 for chains — driven by two insignificant small-n
+correlations (Dexs +0.364, t=1.17; Liquid Staking +0.363, t=1.03) — but the dossier
+states no Fisher-z number for chains (its stated chains number is the global Pearson
++0.01, which reproduces), so there is nothing false to fix; the same procedure
+sensitivity already cost the growth number its v1.35 fix, and the chains conclusion
+rests on three procedures that agree (global +0.01, demeaned pooled −0.03, held-out
+variant test ties). Tokenization "all near zero": the largest |r| is 0.135 (no-date
+band, n=113, t=1.43, p≈0.15), not significant. The rounded-odds note: the exact largest
+implied move from the README's rounded odds is 0.7408% (superearn), which rounds to
+0.74%; the 0.74% figure appears only in the audit log, not in the dossier text, and
+the verdicts do not flip. Everything else re-verified (94 checks): the odds bands,
+medians and counterfactuals, the board rebuild (0 mismatches on 198 rows; reader
+arithmetic worst gap $0), the verdict rule and all three line sweeps, gas, the
+138/20 floor, the 7 integrity flags, the live table, the version-marker rule with
+CommunityV3, the held-out numbers under all three splits (odds ordering, fitted odds
+between half estimates, ranges, top 10, Spearman 0.998–0.999, swing ≤1.5 under the
+n≥3 rule by either definition), the growth correlations and pooled +0.02, the OLS
+R² 0.14/0.15 with t = −0.71 on the 119 (and the old 0.09/−0.13 numbers confirmed as
+the 87-listed subsample's, absent from the text since v1.36), the detail-view peers
+(0 mismatches), the multiples-table census and "Used as" labels, the Wait and farm
+plans, and the rounded numbers (79%, $2.76B, $350M, 4,448%).
+
+No formula change: the board is byte-identical to v1.19–v1.36 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Verification: the rebuild is clean (exit 0: 758 protocols, 40
+watchlist, 198 rows); the dossier is 647,519 B with 37,040 B of text (cap 65,536 B);
+the dashboard source is 36,771 B (cap 64 KB) with no URLs in HTML attributes or
+imports; the screenshots are 3 × 1440×900 (147,747 / 159,004 / 150,014 B, all ≤ 512
+KiB) with 0 console errors; the DOM check renders the v1.36 sentences, the multiples
+table has 47 rows, the board 198, the legend reads "122 of 198 rows", and Sentora's
+detail shows its 3 formula rows plus all 119 peers. All three screenshots re-render
+byte-identical to the remote (verified by direct cmp with hashes computed here:
+1-board sha256 772fd0d5…, 2-detail 6375696a…, 3-filtered 3ecaddbe…), so nothing needs
+uploading this iteration. Only this log file changed; no version bump.
+
+Context: the live entry v1.22 "True Evidence" was judged at a 70.58% win rate (90%
+interval 65.14–76.03%), rank 16,477 of 22,306, prize rank 16,328, record 6W/4D/2L,
+status finished, prize-eligible, provisional — +16.29 points vs v1.19 (54.29%; the
+intervals do not overlap, so this is a real improvement), +14.78 vs v1.16 (55.80%),
+−5.09 vs v1.13 (75.67%, intervals overlap, so not conclusively below v1.13). The grade
+changes nothing about this audit's task: the 14 improvements accumulated since v1.22
+still wait for perfection and quota recovery before any submit. No-gain count is now
+1 (first of 3 toward the playbook stop rule); iterations 29–35 found 2, 2, 1, 1, 2, 4
+and 1 real gaps, iteration 36 found none.
+
 ## v1.36 — 2026-11-29: the growth regression states the numbers its own sample computes (iteration 35)
 
 What changed, and why: this iteration was the eighth independent confirmation audit the
