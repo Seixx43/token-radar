@@ -35,7 +35,7 @@
 // comparables, held-out on the 119 live-token protocols, two seeds, two folds each): the
 // 7-day growth multiplier (growth correlates -0.08 with log(mcap/TVL) — the wrong sign, and
 // the term adds nothing held-out), the maturity bonus (age correlates -0.04 with
-// log(mcap/TVL), and its direction — older is worth more — is the opposite of what the
+// log(mcap/TVL) on the 87 comparables with a listing date, and its direction — older is worth more — is the opposite of what the
 // peers' token record says), and the per-chain bonus (correlation +0.01, no held-out gain).
 // A fitted log-linear regression was also tried and rejected: its coefficients flip sign
 // between folds. The category median alone ties every variant held-out on rank correlation, so the model keeps the median and spends its one extra term on the
@@ -584,7 +584,8 @@ function usdShort(n: number): string {
 }
 
 /**
- * A protocol's farm plan: the verdict first, then six steps, each an action with a cost and a
+ * A protocol's farm plan: the verdict first, then six steps for a farm row — five for a
+ * wait row, whose plan is a monitoring plan instead — each an action with a cost and a
  * time. The plan is derived from the protocol's own record (category, chains, TVL, age) and
  * the model's own numbers (launch odds, implied value), never from a hand-written list of
  * names. The weekly gas and the total gas over the hold are computed from the hold length,
