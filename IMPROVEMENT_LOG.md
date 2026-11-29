@@ -1,3 +1,181 @@
+## Iteration 55 — 2026-11-29: NO GAIN — first no-gain audit since the reset (twenty-eighth full audit)
+
+What happened: this iteration was the twenty-eighth independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angles the brief asked for: continue
+the new flaw classes from iterations 49–54 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions; rules the dossier states and then violates
+itself; commands that do not produce what they claim; set names that do not match
+the samples the tests actually ran on) with new counterexamples — above all a
+re-examination of settled set-aside adjudications for wrong factual premises, as
+iterations 51, 52, 53 and 54 did. audit-iter55.mjs runs 361 checks, 0 failures.
+That makes the no-gain count 1 of 3 toward the playbook stop rule (iteration 48
+found 0, iterations 49–54 found 1 each, iteration 55 finds 0). Total improvements
+since v1.22: still 30 (v1.23–v1.54). The audit script itself needed 2 fixes
+before its first clean run (a redeclared `bjText` variable, and the E13d text
+check had to strip `//` line markers before normalising model.ts — the same
+class of bug iteration 53's C11 fix caught for JSDoc `*` markers); both were
+script bugs, not entry flaws: the first run was 360 pass / 1 fail, the failure
+being the E13d check itself.
+
+What the full audit re-verified (audit-iter55.mjs, 361 checks, own
+reimplementation): the settled core — snapshot shape (758 protocols, floor
+$50M, watchlist 40, 10 fields, no parentProtocol); comparables 119 / live 128
+/ dead 16 (14 + 2, Multichain among them, autofinance −1) / null-mcap
+token-recording 272 / pre-token 342 / mcap-recorded 144; global median
+0.245988 (two procedures) and all five counterfactuals (128 → 0.2138, 119+11
+→ 0.2046, 119+14 → 0.1857, 119+16 → 0.1725, 144 → 0.1689); fat medians and
+the 8 fat / 25 thin / 13 zero-live split; all five odds bands with counts; the
+board rebuild (slugs = watchlist + rankable, 198 rows, implied/verdict/reader
+arithmetic on all rows, verdicts 107/73/18); all three line sweeps (worth
+0.4532/0.6175/0.618, gas 21/22/34, wait 0.2123/0.2124/0.4532); capital/hold/
+weekly-gas tiers (162/31/5/0, 49/31/118, 57/29/112); floor split 138/20; the
+watchlist rebuild (60 under both the dossier rule and the house gecko+symbol
+rule, same 20 off-list) and all 40 watchlist slugs pre-token and rankable; the
+version rule (11 alone, RocketSwap Anubis V2 $350,253,227, CommunityV3 the
+only no-space marker, rank 88); the hardcoded lists (EXCHANGE_START redundant,
+WRAPPED_WORD alone 5, NOT_A_LAUNCH load-bearing per category); Wilson
+intervals and pooled z (−4.5 / −4.0) with the exact bounds inside the stated
+ranges; age correlation −0.04 on the 87 with a listing date (log age) and the
+119 variants (raw +0.00/−0.01/−0.03, log +0.03/−0.01/−0.03); growth
+regression on 119 (R² 0.14/0.15, t = −0.71) and on 87 (R² 0.09/0.09, beta
+−0.0033, t = −0.13); pooled demeaned +0.02 growth / −0.03 chains / −0.05 age;
+tokenization per band (sample A); held-out in all three splits (half odds in
+range, fitted odds between halves, top 10 same ten with at most one adjacent
+swap, Spearman in 0.9980–0.9992 under two procedures, swing ≤ 1.5 under both
+definitions); multiples table (46 rows, every multiple/live_n recomputed);
+live table (24 largest of the 119); peer union 119 and peer median = stated
+multiple on all 198 rows; Wait rows (18, verdict + 5 steps, re-check
+2027-02-14, gas-independent, launch-announcement step); integrity flags (7,
+Shift DeFi rank 66, +4448.4747%); data.js == board.json; dossier limits and
+the gate call; README-vs-dashboard agreement; the $1 base × odds rounding
+(26 rows off by at most $1, disclosed); the v1.52 wording-rule regression
+(no "with/have/has no token" anywhere in dossier text, model.ts, or rendered
+board text); the v1.53 README run-command regression (both commands set
+MAKEFUN_OUTPUT_DIR=out; main.ts defaults to /output; exactly three exit(1)
+and one exit(2)); the v1.54 "tested three ways" regression (the sentence names
+the actual samples; "token-bearing" 0× everywhere).
+
+Fresh checks new in this iteration (Part E), all passing:
+- E1 the Basis Trading outlier: exactly ONE live Basis Trading protocol records
+  a ratio above 36 — bitway-earn at 36.1701 (Node and Python agree to 4
+  decimals) — and the category median is still 0.6544 despite it.
+- E2 the gas endpoints as ATTAINED values, not formula ranges: the shortest
+  Ethereum farm runs $34 of gas (63 first-chain-Ethereum pre-token rows attain
+  it, all 5-week holds with $50/$100 capital and the $4 setup); the same
+  5-week farm on a cheap chain costs $9–$18, with $9 attained by 52 rows
+  ($1/week, $4 setup) and $18 attained by exactly three — gauntlet,
+  steakhouse-financial and veda ($150 capital, $2/week). "Five weekly actions
+  plus the setup" is exact: ceil(30/7) = 5, 5×$6+$4 = $34.
+- E3 exhaustive "no token" census: every occurrence classified in all four
+  prose files and the rendered board. index.html 8 (6 approved "records/record
+  no token", 1 "Still no token" odds-table header, 1 "size, no token"
+  watchlist-condition abbreviation); app.js 2 (both approved); model.ts 10 (9
+  approved, 1 "carries no token"); README 7 (4 approved, 1 "carries no token",
+  1 "size, no token", 1 "has no token" — the rule line itself, "never 'has no
+  token'"); board.json 18 ("records no token", the Wait verdicts), 0 banned
+  forms. The two label occurrences are column/condition labels, not assertions
+  about any protocol — the same adjudication iteration 54 applied in D2a/D2b,
+  now verified by exhaustive count rather than by example.
+- E4 the live-section sentence "The multiples above are taken from all 119
+  live-token protocols outside the exchanges": every multiples-table multiple
+  is computed from within the 119 — fat rows are the median of the category's
+  own live protocols (a subset of the 119), thin/zero rows show the global
+  median over all 119 — and the live table's market caps equal the snapshot's
+  own values for all 24 rows. The sentence's natural reading ("the multiples
+  are computed from the 119 comparables") is true; the reading that would make
+  it false ("each multiple is the median over all 119") is not what "taken
+  from" says, and the table directly above it shows the per-category medians.
+  Set aside with the numeric backing, in the same class as the iter48/50
+  "the board shows the market's own value for them" adjudication.
+- E5 headline figures: rank 1 Sentora TVL $2,757,585,593 ($2.76B), one of the
+  20 above-floor rows outside the watchlist; RocketSwap Anubis V2 TVL
+  $350,253,227 ($350M).
+- E6 the board-category split behind the README's "13 with no live-token
+  protocol at all and the 15 with fewer than 5": board categories are exactly
+  13 zero-live / 15 thin / 5 fat (= 33); the other 13 multiples-table rows are
+  the 10 thin + 3 fat (Bridge, Canonical Bridge, Liquid Staking) no-board-row
+  categories.
+- E7 "no dependencies, standard library only": package.json has no
+  dependencies field at all; every import in main.ts and lib/model.ts is a
+  node: builtin or a local file.
+- E8 "the model never fetches anything": no fetch / XMLHttpRequest / http
+  client in main.ts or lib/model.ts.
+- E9 "The watchlist passes that rule already, so the floor is untouched": all
+  40 watchlist slugs pass the version-marker rule (and isRankable).
+- E10 "Every multiple is clamped to [0.03, 1.0]": every multiple the board
+  uses lies inside the band, and the clamp is applied to every computed median
+  — Risk Curators' raw 2.9747 clamps to 1, unused because the category is thin.
+- E11 the wallet-funding robustness: the farm plan's "under $3 of gas for the
+  first transaction" (funding the fresh wallet) is NOT in the verdict's total
+  gas — but adding $3 to every row's total gas flips 0 verdicts. The attained
+  gas values are {9, 11, 13, 14, 18, 22, 34, 38, 46, 58}: no row sits in
+  (22, 30] or (30, 34), so the $30 line is robust to the $3 (max
+  Worth-eligible gas 22 → 25 ≤ 30; next 34 → 37). The $3 is a design number
+  the methodology's "gas is approximate" covers, and no verdict depends on it
+  — this closes the iteration-38 set-aside with a robustness proof rather than
+  a judgement call.
+- E12 predict-fun: every prediction-category row costs the same gas under a
+  Binance-first and a Blast-first reading (both $2/week), so the plan naming
+  no chain changes no number — the known cosmetic observation, re-verified.
+- E13 detail-view edge cases (DOM-verified, check-iter55-dom.py): all 7
+  null-age board rows are Wait in the no-listing-date band; noble's detail
+  shows "no listing date", the own-band odds note, "Age: not listed", 6 farm
+  steps (verdict + 5 monitoring) with the 2027-02-14 re-check; both null-change
+  rows carry no integrity flag; estate-protocol's detail shows "7-day change:
+  not reported" and a Farm small verdict. 198 board rows, 47 multiples rows, 0
+  console errors.
+- E14 the lede's own-category summary (iter51/iter53 adjudication): premises
+  re-checked and all three still hold — the methodology states the global
+  fallback the lede elides, the board marks global rows * with a legend that
+  defines it, and the lede states no multiple value. The model.ts prose gloss
+  ("valued like the median live-token protocol of its own category") sits
+  directly under the formula that states the fallback, so it is the same class
+  and the same adjudication. No new evidence was found to overturn either:
+  the dossier read whole — including the board screenshot, which shows the
+  lede, the 0.246* multiples and the legend together — is self-consistent on
+  the multiple definition. Recorded as re-confirmed, not re-litigated.
+- E15 the README's exit-1 claim: main.ts has exactly three exit(1) paths
+  (board issue, <3 screenshots, bad screenshot name) and one exit(2) (no
+  snapshot); the two README-named cases are the board-issue and
+  screenshot-count checks. The "# or:" command's ../input/snapshot.json exists
+  in the kit.
+
+Cross-checks: previous iterations' scripts re-run — iter54 318/318, iter42
+307/307, iter36b reproduces (mean Spearman median 0.380 vs radar-2 0.380 vs
+OLS 0.374; OLS coefficients flip sign across folds: change_7d and chains),
+iter38b reproduces (mean 0.380 vs 0.380 vs 0.374; coefficients flip sign:
+change_7d and chains). The "two seeds, two folds each" held-out claim and the
+"category median alone ties every variant" claim therefore still stand on their
+own recomputation. The failures in the older scripts are all stale pins or
+checks encoding overturned adjudications, not regressions: iter52/iter53 fail
+only on size pins superseded by v1.54's +56 B; iter49/iter51 fail only on the
+board-md5 pin 972120dd… (superseded by v1.52) and, for iter51, on the two
+checks asserting the old "tested three ways" sentence (superseded by v1.54).
+
+Verification: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out and the kit
+--input — both rebuilds byte-identical to each other and to the v1.54 out/
+(board md5 42bf7ac4…, data.js md5 73ab6189…, dossier md5 539b5d5a…, dossier
+648,186 B ≤ 1.5 MiB, text 38,192 B < 65,536, dashboard source 37,923 B <
+64 KB, 0 URLs in HTML attributes/CSS imports/JS, 0 console errors); re-shoot
+with shots.py — all three screenshots 1440×900, each ≤ 512 KiB, byte-identical
+to remote (sha256 1-board 5a5bc90eac445012fcfb7bef14fbc8fc37138cf1cdb552d65fa0f32ef7db4e8c,
+2-detail 6375696aa3c74ba631cf8ad7fcb9fa4262f3c5cf231faba5b7178e0bc357c132,
+3-filtered 5dcb21f07d14bcff9ecabdbab9f0b84e31bd47e7fde89176ee7adcd9f12ee9be)
+— NO screenshot upload needed (no text changed). DOM check
+(check-iter55-dom.py): null-age Wait row and null-change row render correctly,
+0 console errors. One rebuild was run without --input and exited 2 (no
+snapshot at /input/snapshot.json) — the VM carries no /input mount; it wrote
+nothing and left no stray output. No formula change, no board change, no
+dossier change: this iteration is a confirmation, not a version. Local commit
+(see below); text push via the GitHub connector (IMPROVEMENT_LOG.md only, the
+no-gain pattern of iterations 36, 41 and 48); parent to verify remote HEAD and
+upload nothing.
+
 ## Iteration 54 — 2026-11-29: v1.54 — "tested three ways on the token-bearing protocols" names a set none of the three tests ran on (twenty-seventh full audit)
 
 What happened: this iteration was the twenty-seventh independent confirmation
