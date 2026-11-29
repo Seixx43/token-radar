@@ -158,7 +158,7 @@ only on 3 stale hardcoded size expectations from before v1.49 (dossier text
 — the +10 bytes are the v1.49 wording fix, far below every cap), not dossier
 flaws; iter38 fails only on the known lede note, deliberately recorded as a
 failure by that script and adjudicated as a set-aside. My own audit script
-needed 8 fixes before it could be trusted (peer-median check compared a raw
+needed 10 fixes before it could be trusted (peer-median check compared a raw
 median with a rounded, clamped multiple; the verdict-step check demanded gas
 and hold from Wait rows, whose verdict step states neither; the dossier-text
 check measured characters instead of bytes; two phrase checks broke on line
