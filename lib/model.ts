@@ -27,9 +27,9 @@
 // were valued like the median live-token protocol of its own category; mcap_usd in the
 // snapshot is circulating market cap, not fully diluted value, so the implied value is a
 // circulating-cap estimate too. The odds are the expected-value weight: a protocol that has
-// run three years with no token belongs to a band where 79% of its peers already have one, so
+// run three years and still records no token belongs to a band where 79% of its peers already have one, so
 // its launch is the exception, not the rule; a protocol under a year old is still in the
-// window where most peers have no token yet. No protocol name is ever special-cased: the same
+// window where most peers record no token yet. No protocol name is ever special-cased: the same
 // function scores every row, and the same multiple applies to every protocol in a category,
 // and the same odds table applies to every row.
 //
@@ -621,7 +621,7 @@ export function farmSteps(
         ? `Verdict: farm small — launch odds ${odds} and implied value ${value}, but about $${totalGas} of gas over ${hold} days eats a small position; use $${capital} and no more.`
         : verdict === 'Farm small'
           ? `Verdict: farm small — launch odds ${odds} are a coin flip, so don't overcommit; about $${totalGas} of gas over ${hold} days for a $${capital} position, implied value ${value}.`
-          : `Verdict: wait — launch odds ${odds} in the ${oddsBand} band with no token, so don't lock capital here; check back in a few months instead.`;
+          : `Verdict: wait — launch odds ${odds} in the ${oddsBand} band and records no token, so don't lock capital here; check back in a few months instead.`;
   // A wait is a monitoring plan, not a farm: the steps must not tell the reader to do the
   // very thing the verdict warns against. So a Wait row gets no wallet, no deposit, no weekly
   // actions and no hold — it gets a watch, the triggers to re-run the call on, a dated

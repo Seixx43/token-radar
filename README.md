@@ -55,7 +55,7 @@ implied = TVL × multiple(category) × launch odds(age)
   record no token, fitted from the snapshot itself: under 1 year 0.68 (160 protocols, 108
   without a token), 1–2 years 0.62 (183, 113), 2–3 years 0.45 (139, 63), 3 years or more 0.21
   (163, 34); no listing date has its own band's odds (0.2124 — the share of the 113 protocols
-  with no listing date that still record no token). A protocol that has run three years with no token belongs to a band where 79% of
+  with no listing date that still record no token). A protocol that has run three years and still records no token belongs to a band where 79% of
   its peers already have one, so its launch is the exception, not the rule.
 
 Implied value is rounded to whole dollars, at least $1, and is a circulating-cap estimate:

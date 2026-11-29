@@ -1,3 +1,191 @@
+## Iteration 52 — 2026-11-29: v1.52 — the dossier asserts protocols "have no token" while its own rule forbids it (twenty-fifth full audit)
+
+What happened: this iteration was the twenty-fifth independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angle the brief asked for: continue
+the new flaw class from iterations 49–51 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions) with new counterexamples — above all
+"all / every / ALL" without qualification, dual-meaning terms, and a re-examination
+of settled set-aside adjudications for wrong factual premises, as iteration 51 did
+for iteration 50. audit-iter52.mjs runs 245 checks, 0 failures after the fix, and
+found 1 real text flaw, in six places. That resets the no-gain streak to 0
+(iteration 48 found 0, iteration 49 found 1, iteration 50 found 1, iteration 51
+found 1, iteration 52 found 1), so the no-gain count is 0 of 3 toward the playbook
+stop rule. Total improvements since v1.22: now 28 (v1.23–v1.52).
+
+The flaw — the dossier states a wording rule twice and violates it in six places.
+The rule: lib/model.ts header, 'Say a protocol "records no token", never that it
+has none: DefiLlama's record is not proof.'; README Assumptions, '"Records no
+token" is used throughout, never "has no token".' The violations assert the
+forbidden thing — that a protocol (or its peers) HAS no token — instead of saying
+its record shows none:
+1. dashboard/index.html methodology (odds paragraph): "under one year most peers
+   have no token yet".
+2. dashboard/index.html methodology (same paragraph): "a protocol that has run that
+   long with no token is the exception".
+3. README.md (odds paragraph): "A protocol that has run three years with no token
+   belongs to a band where 79% of its peers already have one".
+4. lib/model.ts header prose: "a protocol that has run three years with no token
+   belongs to a band where 79% of its peers already have one".
+5. lib/model.ts header prose: "a protocol under a year old is still in the window
+   where most peers have no token yet".
+6. lib/model.ts farmSteps, rendered in board.json for all 18 Wait rows: "in the
+   ${oddsBand} band with no token".
+The model.ts rule is phrased as an assertion-ban ("never that it has none"), with
+an epistemic reason ("DefiLlama's record is not proof") — and "with no token" /
+"have no token yet" assert exactly what the record cannot prove. The same
+methodology paragraph uses the approved phrasing twice ("the share ... that still
+record no token", twice) AND the forbidden assertion twice, so the README's "used
+throughout" is falsified by the dossier's own text in the same paragraph; the
+model.ts header states the rule at line 11 and breaks it at lines 30/32 in the
+same comment block. This is the same class as v1.38 ("then six steps" — a claim
+about the entry's own text that was wrong) and v1.47 (the header contradicting
+its own formula). Iteration 42's log and iteration 51's script adjudicated this
+rule as satisfied, but they tested only the exact string "has no token" in
+index.html/app.js/README (0/0/1 hits — the 1 being the rule line itself) and
+tested "have no token yet" only as a statistical claim (67.5% = "most", which
+reproduces); they never tested "with no token" anywhere, never tested the
+model.ts assertion-formulation of the rule, and never tested the rendered board
+text. That is new evidence (an untested premise, never verified), not a mere
+re-reading — the same pattern as v1.51's correction of iteration 50. It passes
+the iteration-49 distinguishing test: the literal reading of the README's
+"used throughout, never ..." claim is falsified by the dossier's own text.
+Fix (the dossier's own approved phrasing, "records no token"): "most peers have
+no token yet" → "most peers still record no token"; "a protocol that has run
+that long with no token" → "a protocol that has run that long and still records
+no token"; "A protocol that has run three years with no token" → "A protocol
+that has run three years and still records no token" (README + model.ts header);
+"most peers have no token yet" → "most peers record no token yet" (model.ts
+header); Wait verdict "in the ${oddsBand} band with no token" → "in the
+${oddsBand} band and records no token". Deliberately UNTOUCHED: "79% already
+have one" and "These protocols already have a token" (live section) — the
+positive direction, where the record DOES show a token (a recorded market cap
+means the token trades), so the rule, which only forbids asserting absence,
+does not cover them; and the two rule statements themselves. No formula change:
+all numbers, ranks, verdicts and implied values identical; the board changes
+only in the 18 Wait verdict strings (see below).
+
+Board change (first since v1.19): board md5 972120dd… → 42bf7ac4…. Verified by
+diffing the new board.json against a rebuild from a git worktree at the v1.51
+HEAD (which reproduces md5 972120dd… exactly): exactly 18 rows differ, all Wait
+rows, all differing only in farm_steps[0] (the verdict step), the only text
+change being "band with no token" → "band and records no token". data.js: 18×
+"with no token" → 0, 18× "and records no token". Verdicts 107/73/18 unchanged.
+Dossier 648,129 B (text 38,136 B, was 38,119 B), dashboard source 37,867 B
+(was 37,850 B; index.html 13,554 B). Screenshots: NO upload needed. Re-shoot
+after the rebuild: 1-board and 2-detail byte-identical to remote; 3-filtered
+differed by 3 pixels at 1/255 (antialiasing noise, column 1289, rows 648–650),
+so the remote bytes were restored (md5 23d2e83f…); all three screenshots match
+the remote-verified bytes (1-board 14a61ba0…, 2-detail 6f6acb1a…,
+3-filtered 23d2e83f…). out/ rebuilt twice (rebuild → re-shoot → rebuild again);
+the second rebuild is byte-identical to the first for board.json, data.js and
+dossier.json.
+
+What the full audit re-verified (audit-iter52.mjs, own reimplementation, no
+import of lib/model.ts except the vendor gate-call check): snapshot 758
+protocols as of 2026-11-14, 40 watchlist, floor $50M, 10 fields, no
+parentProtocol, sorted by slug, source DefiLlama fetched 2026-11-14T01:18:33Z;
+comparables 119 (live 128, live CEX 9); dead tokens 16 = 14 non-CEX + 2 CEX
+(phemex, weex), including one negative mcap (autofinance, -1) — "zero or less"
+covers it; token recorded but no mcap 272; pre-token 342; mcap recorded 144;
+global median 0.245988 by sort-pick and by quickselect, rounding to 0.2460;
+counterfactuals 0.2138 (128), 0.2046 (119+11 recorded-mcap exchanges), 0.1857
+(119+14 dead), 0.1725 (119+16), 0.1689 (144 token-recording with recorded mcap);
+all five odds bands with exact counts (160/108, 183/113, 139/63, 163/34,
+113/24); board rebuild matches out/board.json on all 198 rows (slug, implied,
+multiple, odds, source, rank, verdict) and reader arithmetic (tvl × round-4
+multiple × odds) reproduces every implied value; line sweeps by varying the
+threshold (worth 0.4532→20 flips, 0.6175→0, 0.618→53, 0.61→0; gas 21→22,
+22→0, 34→22, 30→0; wait 0.2124→0, 0.2123→7, 0.4532→24, 0.30→0); tiers
+(capital 162/31/5/0, hold 49/31/118, weekly gas 57/29/112, setup $8 on the 5
+$150 rows); floor split 138/20, asterisk 122, watchlist rebuild 60 under BOTH
+the dossier rule (all-three-null) and the house rule as written in RULES.txt
+(gecko+symbol null) — same 20 off-list slugs, and no protocol records a mcap
+without gecko/symbol, so the two rules coincide on this snapshot; version rule
+alone excludes 11 (largest RocketSwap Anubis V2 $350,253,227), CommunityV3 the
+only no-space marker ending and on the board at rank 88, no x.y.z endings;
+EXCHANGE_START redundant, WRAPPED_WORD alone excludes 5, NOT_A_LAUNCH
+load-bearing per category (Bridge 21, Canonical Bridge 15, Liquid Staking 24,
+Liquid Restaking 3, Restaked BTC 2, CEX 38); Wilson 95% intervals exact
+(0.1533, 0.2773) and (0.1471, 0.2966), inside the stated 0.153–0.278 /
+0.147–0.297; bottom bands indistinguishable (z = 0.08), pooled z −4.5 (3y+)
+and −4.0 (no-date) vs the coin-flip band; age correlation −0.04 on the 87
+comparables with a listing date (log age), and on 119 raw +0.00/−0.01/−0.03
+(null→0/365/mean), log +0.03/−0.01/−0.03 — the procedure is named whenever the
+number is quoted; growth regression on 119 (R² 0.14/0.15, t = −0.71) and on 87
+(R² 0.09/0.09, beta −0.0033, t = −0.13); effect sizes growth −0.08 and chains
++0.01 vs log(mcap/TVL) on 119 reproduce (−0.0777, +0.0058); pooled demeaned
++0.02 growth, −0.03 chains, −0.05 age; tokenization per band under sample A
+(−0.063/−0.007/−0.051/−0.062/+0.135, n=158/183/138/162/113); held-out in all
+three splits (hash, file-order, even/odd): half odds inside 0.62–0.73 /
+0.58–0.66 / 0.42–0.49 / 0.16–0.25, fitted odds between the half estimates, top
+10 the same ten with at most one adjacent swap, Spearman inside 0.9980–0.9992
+under two procedures (Pearson over midranks and over a value→rank map, agreeing
+to 1e-9), swing ≤ 1.5 under the n≥3 rule (half-to-full and half-to-half);
+multiples table 46 rows (13 zero-live + 25 thin + 8 fat) each showing the
+multiple the board uses (category median at live_n ≥ 5, else the global 0.246*);
+13 no-board-row categories outside CEX; live table 24 = the 24 largest of the
+119 by mcap (top 24 from 128 differs — the CEX exclusion is load-bearing);
+union of peers = 119, peer median = stated multiple on all 198 rows (Risk
+Curators: 1 peer api3 at 2.9747 vs stated 0.2460); Wait rows 18, verdict + 5
+steps, re-check 2027-02-14 on all 18, verdict gas-independent ($1 and $999),
+watch step "a launch announcement is the only event that changes this call";
+integrity flags 7; Shift DeFi rank 66, change_7d +4448.4747% the largest;
+data.js rows match board.json on shared fields; dossier limits (text 38,136 B
+< 65,536; dashboard 37,867 B < 64 KiB; no URLs in HTML attributes / CSS
+imports / JS imports; screenshots 1440×900 each ≤ 512 KiB; dossier header
+"Files: 3 (37867 bytes)" matches the actual file sizes; gate call
+buildDossier(out, {text_max_bytes: 65536}) byte-identical with out/dossier.json;
+two sequential gate calls byte-identical); README vs dashboard agreement
+per-form (README 2-decimal odds + counts, dashboard exact band values,
+re-check = snapshot + 3 months); the $1 base×odds rounding (26 rows, max $1,
+disclosed as "rounded to whole dollars" in both files). Fresh-angle traces:
+"all / every" sweep — lede "Every protocol below records no token" (all 198
+pre-token), "every category the board ranks" (33), "the same multiple applies
+to every protocol in a category" (one multiple per category, 6 distinct),
+"every rankable one, all of them" (rankable = 198, watchlist a subset),
+"whatever its TVL" (vacuous — all 40 above floor), "the table below lists all
+of them" (global detail renders all 119 peers, no slice), "The peer set is
+never empty" (global 119, category rows ≥ 5 live by construction), "every
+term is fitted" (scoped to the two model terms; README:71, index.html:168 and
+model.ts:69 label the farm-plan numbers as design choices and the band/floor
+as tuned constants). Set-asides re-examined with new evidence: "tested three
+ways on the token-bearing protocols" (sample A reproduces, iteration 42's
+adjudication stands); predict-fun the only chain-less farm action, gas $14
+reproduces under every chain reading (Binance + Blast both $2/week), README
+states the plan is derived from the first chain; "the board shows the market's
+own value for them" sits in the live section above the live table with "this
+table" in the next sentence; "No protocol name is ever special-cased" (the
+board rebuild uses no name input and reproduces all 198 implied values);
+"The category median alone ties every variant" (iter36b re-run reproduces
+median 0.380 vs radar-2 0.380 vs OLS 0.374); "They are not model inputs"
+(chain count unused, 7-day change only in the integrity flag); README
+2-decimal odds max implied deviation 0.7408% with 0 verdict flips.
+
+Cross-checks against earlier iterations' scripts: audit-iter49.mjs re-run
+(216 pass at its time) now fails 1 check — its board-md5 pin (972120dd…),
+stale because the board text changed in v1.52; audit-iter51.mjs re-run
+(226 pass at its time) now fails 1 check — the same board-md5 pin;
+audit-iter47.mjs re-run now fails 1 check — line 770 pins the OLD Wait
+verdict string ("band with no token"), superseded by the v1.52 fix (the
+failure detail shows the new text rendering correctly); audit-iter50.mjs
+re-run fails 3 checks — all stale script expectations, not entry flaws: it
+hardcodes the v1.50 dossier text size (38,107; now 38,136) and checks for the
+PRE-fix app.js comment strings ("Every live-token protocol in the snapshot"),
+while the dossier text now correctly contains the v1.50 fixed wordings
+("Every live-token protocol outside the CEX category, by market cap" and
+"every live-token protocol outside the CEX category — the 119 the global
+median is taken over"), verified directly. None of these is a regression.
+
+Audit effect (judge criteria): no criterion moves — the model and every figure
+are unchanged; only the dossier's wording now follows its own stated rule in
+all six places, and the README's "used throughout" claim is now literally true.
+The entry is one stated rule closer to perfect, and the loop continues.
+
 ## Iteration 51 — 2026-11-29: v1.51 — "token-bearing" states the category multiple over the wrong set in three places (twenty-fourth full audit)
 
 What happened: this iteration was the twenty-fourth independent confirmation
