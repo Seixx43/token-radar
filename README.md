@@ -103,7 +103,7 @@ dominates), which is why a category
 with fewer than 5 live protocols falls back to the global median. And the ranking does not hang on the exact fitted
 odds: recomputing every implied value with the odds from either half-sample leaves the top 10
 the same ten protocols (the order changes by at most one adjacent swap — one half swaps ranks 6 and 7,
-Bittensor dTAO and BitFi Basis, both near $87M), and the whole board's order correlates 0.998 or better with the fitted order (Spearman 0.998–0.999). The 7-day change and the chain count are still shown
+Bittensor dTAO and BitFi Basis, both near $87M), and the whole board's order correlates 0.998 or better with the fitted order (Spearman 0.9980–0.9992). The 7-day change and the chain count are still shown
 on the board as facts, but they are not model inputs.
 
 The board also flags its own shaky numbers: 7 of the 198 rows moved more than 50% in 7 days

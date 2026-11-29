@@ -1,3 +1,104 @@
+## v1.39 — 2026-11-29: the held-out Spearman range states its true ceiling (iteration 39)
+
+What changed, and why: this iteration was the twelfth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, and a re-run of the
+earlier iterations' own audit scripts to cross-check their fixes, not a repeat of iteration
+38's claims. It re-tested everything settled and found one real defect, in the same class
+as the v1.37 held-out odds range: a stated range that is only true under rounding, stated
+without the word "rounded".
+
+The defect: the methodology and the README both state the held-out board-order correlation
+as "(Spearman 0.998–0.999)". The exact Spearman values over the six half-samples, computed
+two ways (Pearson on midranks, and the counting-ranks procedure, agreeing to four decimals)
+and matching iteration 35's independent numbers, are: hash 0.998578 / 0.998978, file-order
+0.998007 / 0.998553, even/odd 0.999140 / 0.999032. The maximum, 0.999140 in the even/odd
+first half, exceeds the stated ceiling 0.999 by 0.00014 — a reader recomputing Spearman
+exactly finds a value outside the stated range, exactly as iteration 37 found for the
+odds range (0.1687 below the stated 0.17 floor). The minimum, 0.998007, is inside the
+stated floor, and the sentence's operative claim ("0.998 or better") holds exactly. The fix
+states the range at four decimals with widened bounds that hold under both the strict and
+the rounded reading, the same convention as the odds ranges and the "up to 1.5" swing bound:
+"(Spearman 0.9980–0.9992)" in the methodology and in the README. No formula change — the
+board is byte-identical (md5 972120dd…), 198 rows, verdicts 107/73/18.
+
+Re-verified in the same audit, all with own computations (audit-iter39.mjs, 205 checks, 0
+failures after the fix): the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) =
+0.6175, (139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; bottom two bands
+indistinguishable, z = −0.076 pooled and unpooled, Wilson 95% (0.15–0.28) vs (0.15–0.30),
+no-date vs coin-flip z = −4.00, 79% of the 3-years-or-more band already have a token); the
+comparables are 119 with a global median of 0.2460 (sort-pick and quickselect agree,
+0.245988); the counterfactuals stand (0.1857 / 0.1725 / 0.2138, Bridge 0.5567 → 0.0884 with
+its 2 dead tokens; smallest live market cap $48,331; Basis Trading largest ratio 36.17,
+median 0.6544; 272 protocols record a token but no market cap figure at all); the board
+rebuilds identically from an independent reimplementation (0 mismatches on all 198 rows;
+reader arithmetic from the displayed 4-decimal multiple and odds reproduces every implied
+value to the dollar, worst gap $0 — the model stores round4 multiples, which is why the
+displayed multiple is the multiple the board uses; verdicts 107/73/18; top 10 as stated,
+ranks 6 and 7 Bittensor dTAO $86,907,188 and BitFi Basis $86,853,263; no two rows share an
+implied value; the $1 floor never binds; 0 board rows use a clamped multiple; 122 of 198
+rows use the global median); the stated verdict rule reproduces all 198 verdicts, and the
+sweeps hold (worth (0.4532, 0.6175] — 0.4532 flips 20, 0.6175 flips 0, 0.618 flips 53; gas
+[22, 34) — 21 flips 22, 22 flips 0, 34 flips 22; wait [0.2124, 0.4532) — 0.2123 flips 7,
+0.2124 flips 0, 0.4532 flips 24; the rounded wait line 0.45 flips 0); the gas figures hold
+(shortest Ethereum farm $34, 0 Ethereum rows earn the top verdict out of 57, cheap-chain
+30-day farms $9–$18 over 87 rows; stellar-amm at 180 days and strato-cdp at 183 hold 45
+days; no protocol sits exactly on a capital tier; one row sits at exactly 365 days — Yuzu
+Money — and its hold is 30, pinned by both readings, since 365 days is exactly a year, not
+under one, under the dossier's day-counting and under calendar months alike); the floor
+split is 138/20 with Sentora at $2,757,585,593 ($2.76B); the integrity flags are 7 (Shift
+DeFi +4,448.4747%, Anemoy Capital −72.7093%); the live table is exactly the top 24 of the
+119 (Rain $2,646,363,290, 24th Merlins Seal $43,782,431; the 6 missing from the overall top
+24 are exactly the 6 CEX); the multiples census is 13 zero-live + 25 thin + 8 fat, 15 thin
+and 5 fat ranked, 10 thin + 3 fat with no board row, and every "Used as" label matches the
+recount; the detail-view peers reproduce 0 mismatches over 198 rows; the watchlist rebuilds
+to 60 from every checkable condition (40 on the list + the same 20 above-floor rows as
+v1.37, parentProtocol still the only uncheckable condition); the version rule excludes
+exactly the 11 protocols on that rule alone and CommunityV3 is the one pre-token name
+ending in a marker without a space, on the board at rank 88; the held-out numbers hold in
+all three splits (ordering, fitted-between, half odds inside the stated ranges — exact
+extremes 0.6203–0.7284, 0.6170–0.6180, 0.4783–0.4286, 0.2500–0.1687, all inside 0.62–0.73 /
+0.58–0.66 / 0.42–0.49 / 0.16–0.25 — top 10 the same ten with at most one adjacent swap, swing
+peaks 1.1010 half-to-full and 1.4750 half-to-half under the n≥3 rule, both inside "up to
+1.5"); growth r = −0.08, chains +0.01, age −0.04 on the 87 listed (and +0.00 / −0.01 / −0.03
+on 119 under null→0 / null→365 / null→mean), pooled +0.02 growth, −0.03 chains, −0.05 age
+(two procedures each), tokenization per band −0.063 / −0.007 / −0.051 / −0.062 / +0.135 (all
+near zero), OLS on 119 R² 0.14 without growth and 0.15 with it, t = −0.71 (and the old
+0.09 / −0.13 numbers confirmed as the 87-listed subsample, R² 0.0938/0.0936, t = −0.127);
+the farm plans check out (180 farm rows with verdict + 6 steps, 18 wait rows with verdict +
+5 steps, all steps 20–600 characters; wait rows list exactly the three triggers and carry
+the 2027-02-14 re-check; the verdict sentence's gas, hold and capital recompute on every
+farm row, and the "coin flip" text sits on exactly the 24 Farm-small rows in the 2–3-year
+band); the README's rounded odds flip 0 verdicts and shift implied at most 0.74%
+(superearn, 0.675 → 0.68 — the no-listing-date band is stated exactly as 0.2124, not
+rounded). Re-running the earlier iterations' scripts cross-checks their fixes: iteration
+30's script still FAILS its own age check (0.0018), confirming iteration 38's finding that
+the v1.30 fix never reproduced under the null→0 procedure it claimed — the v1.38 fix
+(naming the 87-listed sample) is the correct resolution; iteration 36b's held-out variant
+re-runs and reproduces (mean Spearman median 0.380 vs radar-2 0.380 vs OLS 0.374 on seeds
+1/123); iteration 38's full audit re-runs 111/111.
+
+Investigated and set aside, not defects: the exchange-name prefix rule (EXCHANGE_START,
+eight hardcoded names) is redundant under every reading — the board rebuilds identically
+with no prefix rule at all and with all 60 snapshot CEX names as the prefix list, because
+every protocol any of those rules would exclude is already excluded by the category rule
+(all 14 eight-name matches and all 48 sixty-name matches sit in Bridge, Liquid Staking,
+Canonical Bridge or CEX), so the unstated list cannot change any rebuild, and "it does not
+use any name list" stands for the scoring formula; the seven snapshot categories missing
+from the multiples table (Synthetics, CEX, Algo-Stables, Restaked BTC, Stablecoin Issuer,
+Options Vault, Reserve Currency) have neither board rows nor live-token protocols — outside
+the table's stated scope of board-ranked plus live categories (Options Vault's only
+protocol is Rysk V12, version-excluded); the lede's "in its own category" (122 rows use the
+global median) remains a summary whose fallback the methodology states in full one
+paragraph down, as iteration 38 judged; "under $3 of gas for the first transaction" is an
+approximate design figure for the plain wallet-funding transfer, cheaper than the $4 setup
+DeFi interaction, contradicted by no stated number; the 365-day boundary (Yuzu Money) is
+pinned by both readings, unlike the 180-day case v1.35 fixed. Audit effect (judge
+criteria): no criterion moves — the board, the model and every figure are unchanged; only a
+stated range now holds under the strict reading as well as the rounded one. The entry is
+one stated range closer to perfect, and the loop continues.
+
 ## v1.38 — 2026-11-29: the age correlation names the sample it comes from, the farm-plan sentence counts the wait rows' steps, and the held-out tests cover the chain count (iteration 38)
 
 What changed, and why: this iteration was the eleventh independent confirmation audit the
