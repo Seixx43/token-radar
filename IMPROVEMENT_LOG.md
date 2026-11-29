@@ -1,3 +1,98 @@
+## v1.33 — 2026-11-29: the verdict rule is stated completely (iteration 32)
+
+What changed, and why: this iteration was the fifth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 31's claims. It re-tested everything settled and found it all reproducing (see
+below), then found one real defect, in the same class as every fix since v1.29 — a stated
+rule that does not reproduce what the board shows.
+
+The defect: the methodology states the verdict rule incompletely. It states the wait line
+(0.30), the gas line ($30) and the weekly gas rates (about $6 a weekly action on Ethereum,
+$1–$2 elsewhere), but it never states the other two parameters the verdicts turn on: the
+Worth odds threshold (0.61) and the $4 setup transaction inside the gas total ($8 for a
+$150 or larger position). A reader applying only the stated rules gets 47 of the 198
+verdicts wrong (24%), including rank 1: Sentora reads Farm small on the board, Worth
+farming under the stated rules. Isolated, each omission alone flips verdicts: omitting
+only the setup fee flips 23 rows (every high-odds Ethereum row on a 30-day hold — its
+weekly-only gas is exactly $30, so it clears the stated line, while the true total is $34
+or $38); omitting only the 0.61 line flips 20 rows (the 0.4532-band rows on cheap gas,
+which the stated rules promote to Worth); 4 more rows flip only when both omissions
+combine. The stated $34 for the shortest Ethereum farm is itself unreproducible from the
+stated rules: five weekly actions at $6 is $30, and the missing $4 is the setup fee the
+methodology never mentions. The fix states both parameters where the reader meets the rule,
+in the same form as the v1.24 wait-line fix: the odds line sits between the coin-flip band
+(0.45) and the 1–2-year band (0.62), where any line gives the same 198 calls, and the gas
+total is the weekly actions plus a $4 setup transaction ($8 for a $150 or larger position),
+so the shortest Ethereum farm runs about $34 — five weekly actions plus the setup. The
+intervals were verified by sweep: the worth line gives identical verdicts for any line in
+(0.4532, 0.6175], the gas line for any line in [22, 34), the wait line for any line in
+[0.2124, 0.4532). Changed in dashboard/index.html (the judged text) and README.md, plus
+the farmSteps comment in lib/model.ts, which now names the setup fee too. After the fix, a
+reader applying the fully stated rule reproduces all 198 verdicts (verified by
+verify-iter32.mjs).
+
+Re-verified in the same audit, all with own computations (79 checks, 0 fails): the odds
+bands recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) = 0.4532,
+(163, 34) = 0.2086, (113, 24) = 0.2124; the bottom two bands indistinguishable,
+two-proportion z = −0.076, Wilson 95% (0.15–0.28) vs (0.15–0.30), and the no-date band
+sits z = −4.00 from the coin-flip band); the comparables are 119 with a global median of
+0.2460 (sort-pick and quickselect agree, 0.245988); the counterfactuals stand (global
+median 0.1857 counting the 14 dead non-CEX tokens, 0.1725 counting all 16, 0.2138 counting
+the 9 exchanges, Bridge 0.0884, with 2 Bridge dead tokens; Multichain among the 14; the
+smallest live market cap $48,331); the board rebuilds identically from an independent
+reimplementation of the rankable rule, the multiples, the odds and the verdicts (0
+mismatches on all 198 rows; reader arithmetic from the displayed 4-decimal multiple and
+odds reproduces every implied value to the dollar, worst gap $0; verdicts 107/73/18 with
+0 mismatches; the top 10 are as stated, ranks 6 and 7 Bittensor dTAO and BitFi Basis both
+near $87M; the watchlist is 40/40 on the board); the gas figures hold (shortest Ethereum
+farm $34, 0 Ethereum rows earn the top verdict out of 57, cheap-chain 30-day farms $9–$18
+over 87 rows); the floor split is 138/20 with Sentora at $2.76B; the integrity flags are 7
+(the largest Shift DeFi +4,448%; one row, Anemoy Capital, fell 73% — the dossier's "moved
+more than 50%" is direction-neutral and correct); the "coin flip" sentence reaches exactly
+the 24 rows of the 0.4532 band; the 7 no-date rows and 11 3-years-or-more rows are all
+Wait; the live table is exactly the top 24 of the 119 (Rain $2.65B, 24th Merlins Seal
+$43.8M, the 6 missing from the overall top 24 exactly the 6 CEX); the half-sample odds
+round to the stated 0.63/0.72, 0.59/0.65, 0.42/0.49, 0.19/0.23, the ordering holds in both
+halves, Spearman is 0.9990 and 0.9986 as stated (two procedures agree), one half swaps
+ranks 6 and 7 and the other changes nothing, and the median swing under the stated
+n≥2-half rule peaks at 1.1010 at Dexs; the growth rejection re-runs on the 119 (r = −0.08,
+pooled within-category +0.04, chains +0.01, OLS R² 0.09 with or without growth, beta
+−0.0033, t = −0.13 under both normal-equations and FWL procedures; the age correlation is
+−0.04 under both fractional-year and integer-day age; the tokenization correlations by age
+band reproduce the stated −0.063/−0.007/−0.051/−0.062/+0.135 as point-biserial correlations
+of 7-day growth against the has-token indicator within each band — my first implementation
+correlated growth against log(mcap/TVL) among the live protocols only and got
+0.023/−0.439/0.030/0.190/−0.152, which was my script's error, not the dossier's); the
+detail-view peers reproduce every stated multiple (0 mismatches of 198; the global set is
+119); the multiples table census is 13 zero-live + 25 thin + 8 fat, with 15 thin and 5 fat
+categories ranked, 10 thin and 3 fat (Bridge, Canonical Bridge, Liquid Staking) with live
+protocols but no board row, and the thin no-board names exactly as v1.30 stated; 122 of
+198 rows use the global median; 0 board rows use a clamped multiple; Basis Trading's
+largest ratio is 36.17 with median 0.6544; 272 protocols record a token but carry no
+market-cap figure at all; no exchange-named comparable sits outside CEX; no board row has
+a null category and no live protocol has one; 2 board rows carry a null 7-day figure. The
+Wait rows carry 6-step monitoring plans (all 18 mention the 2027-02-14 re-check, none
+carries deposit/wallet/weekly-action language) and the farm rows 7 steps (verdict + 6);
+every verdict/action step states the recomputed gas, hold, capital and setup fee.
+
+No formula change: the board is byte-identical to v1.19–v1.32 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Dossier 646,953 B (text 36,479 B), dashboard source 36,210 B. Build
+exits 0, gate 7/7, 0 console errors. Rendered-DOM check: the new sentences render in the
+methodology, the multiples table is 47 rows, the board is 198 rows, the legend reads 122
+of 198, and the Sentora detail shows its 3 formula rows plus all 119 peers. Only
+screenshots/2-detail.png changed (159,004 B, md5 6f6acb1a); 1-board.png and 3-filtered.png
+are byte-identical to the remote — content unchanged, the methodology is below the fold in
+all three shots.
+
+11 improvements since v1.22 (v1.23–v1.33). The submit point is reached, but per the
+user's 2026-11-29 ~06:16 WIB instruction the submit waits until the entry is perfect,
+and the quota is still blocked by the reputation cap (checked 2026-11-29 ~06:10 WIB).
+Iteration 29 found 2 real gaps, iteration 30 found 2, iteration 31 found 1, iteration 32
+found 1, so the playbook no-gain count is 0 — the loop is converging but a full audit
+still finds things, so it continues.
+
 ## v1.32 — 2026-11-29: the half-sample median swing states its own rule (iteration 31)
 
 What changed, and why: this iteration was the fourth independent confirmation audit the

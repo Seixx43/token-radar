@@ -65,13 +65,15 @@ record is not proof it has none. Each row carries a farm plan that opens with a 
 (worth farming, farm small, or wait, from the launch odds and the gas the whole farm costs),
 then six steps derived from its category, first chain, TVL and age, with concrete costs and
 times. The verdict prices gas, so no Ethereum protocol earns the top verdict: a weekly action
-there costs about $6, and even the shortest farm runs about $34 of gas against a $50–$250
+there costs about $6 (plus a $4 setup transaction, $8 for a $150 or larger position), and even the shortest farm runs about $34 of gas against a $50–$250
 position, while the same farm on a cheap chain costs $9–$18. That is the verdict working as
 designed — the chain is part of the farm's cost. The plan's other numbers are design choices,
 not fitted from the snapshot: the hold runs 60 days for a protocol under six months old, 45
 days under a year, 30 days otherwise; the capital scales with TVL ($50 under $100M, $100 to
 $1B, $150 to $5B, $250 above) so the position stays small relative to the protocol; the top
-verdict needs the whole farm's gas at or under $30. The wait is the bottom band's call:
+verdict needs launch odds of 0.61 or more and the whole farm's gas at or under $30 — the odds
+line sits between the coin-flip band (0.45) and the 1–2-year band (0.62), where any line gives
+the same 198 calls. The wait is the bottom band's call:
 the 3-years-or-more band (0.2086) and the no-listing-date band (0.2124) are the same call,
 not two — the two odds are statistically indistinguishable (two-proportion z = 0.08, and
 their 95% intervals overlap almost entirely) — so the line, 0.30, sits between that band and the

@@ -581,8 +581,9 @@ function usdShort(n: number): string {
  * A protocol's farm plan: the verdict first, then six steps, each an action with a cost and a
  * time. The plan is derived from the protocol's own record (category, chains, TVL, age) and
  * the model's own numbers (launch odds, implied value), never from a hand-written list of
- * names. The weekly gas and the total gas over the hold are computed from the hold length, so
- * the plan states what the whole farm costs, not just one transaction.
+ * names. The weekly gas and the total gas over the hold are computed from the hold length,
+ * plus a $4 setup transaction ($8 for a $150 or larger position), so the plan states what
+ * the whole farm costs, not just one transaction.
  */
 export function farmSteps(
   p: SnapshotProtocol,
