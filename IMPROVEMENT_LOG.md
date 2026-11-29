@@ -1,3 +1,119 @@
+## v1.46 — 2026-11-29: two code comments state numbers a reader cannot reproduce (iteration 45)
+
+What changed, and why: this iteration was the eighteenth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+focused trace the brief asked for: old claims from iterations 29–33 that still linger
+and were never independently re-counted — (a) the 7 snapshot categories missing from
+the multiples table (iteration 39 claimed they "have neither board rows nor live
+protocols"), (b) the hardcoded lists (NOT_A_LAUNCH load-bearing counts, WRAPPED_WORD's
+5 rows, EXCHANGE_START's redundancy), (c) names ending in version-like tokens that
+escape the VERSIONED regex, and (d) every number in a code comment (model.ts / app.js /
+main.ts) — the v1.43 lesson was that a comment can carry a real flaw (Wilson), and
+v1.45 showed the same sentence can be a flaw in the dossier while its twin survives in
+a comment. It re-tested everything settled (audit-iter45.mjs, 291 checks, 0 failures
+after the fix) and found two real defects, both in lib/model.ts comments, both in
+established flaw classes.
+
+Defect 1 — the buildRadar comment is the v1.45 flaw's twin, in a comment. It says "The
+table also lists the categories with live-token protocols but no board row at all (13 of
+them: 10 with fewer than 5 live, and Bridge, Canonical Bridge and Liquid Staking with 5
+or more)". The dashboard sentence with the identical structure was a real flaw in v1.45:
+a reader counting categories from the snapshot gets 14, not 13 — CEX has 9 live-token
+protocols and no board row, so it satisfies the sentence's own description, but the
+multiples table has no CEX row. The comment's subject is the table, exactly as the
+dashboard sentence's was ("It also lists..."), so there is no principled distinction:
+the same reader-counting test gives 14. Iteration 44 fixed the dashboard and README
+but did not touch this comment. Fix (only lib/model.ts): the comment now reads "The
+table also lists the categories outside the CEX category with live-token protocols but
+no board row at all (13 of them: ...)" — the same qualifier v1.45 added to the dossier.
+
+Defect 2 — the verdictFor comment states one z for two comparisons, and one of them
+does not reproduce. It says "while both sit far from the coin-flip band (z = −4.0)".
+Recomputed two ways (Node and high-precision Python, same results): the pooled
+two-proportion z of the no-listing-date band (24 of 113) against the coin-flip band
+(63 of 139) is −3.9993, which rounds to −4.0 — but the pooled z of the 3-years-or-more
+band (34 of 163) against the same band is −4.5382, which rounds to −4.5, not −4.0.
+(Unpooled gives −4.22 and −4.63, so the pair is procedure-dependent too.) The
+sentence names both bands with their counts just before ("(0.2086, 34 of 163) and
+(0.2124, 24 of 113)"), so a reader has both in hand and finds one mismatch. The
+operative claim ("both sit far") is true either way — both |z| are ≥ 4 — but the
+stated statistic does not reproduce for the 3-years-or-more band, the same class as
+the v1.31 growth effect and the v1.35 pooled correlation. Fix (only lib/model.ts):
+"while both sit far from the coin-flip band (pooled z = −4.5 for the 3-years-or-more
+band and −4.0 for the no-listing-date band)" — both values stated, procedure named,
+following the v1.35 convention of naming the procedure when the number depends on it.
+
+No formula change — the board is byte-identical (md5 972120dd…), 198 rows, verdicts
+107/73/18. The dossier text is byte-identical too (37,594 B, still under the 65,536 B
+cap; dashboard source 37,325 B, still under 64 KB), because the dossier text only
+contains the dashboard files, not lib/model.ts — but the comments are part of the
+submitted repo, and previous iterations (v1.30, v1.35, v1.38, v1.43) treated model.ts
+comments as entry content. Screenshots are byte-identical to remote main, no upload
+needed: 1-board.png and 2-detail.png re-shot byte-identical; 3-filtered.png differed
+in 9 pixels by 1/255 (antialiasing noise) — the remote bytes were restored, not
+uploaded as a noisy twin (sha256 772fd0d5…, 6375696a…, 3ecaddbe…). Note: the first
+rebuild this run produced out/dossier.json at 648,078 B, while the file on disk
+before it was 647,818 B — the 260 B difference is the embedded screenshot bytes: the
+file on disk had been built from the re-shot screenshots, and this rebuild used the
+restored remote bytes; the dossier text is identical (37,594 B) and the new file size
+matches the 648,078 B recorded in the v1.45 log. The no-gain streak RESETS to 0
+(iterations 42, 43, 44 and 45 each found a flaw) — far from the playbook stop rule
+(3 consecutive no-gain iterations). Total improvements since v1.22: 22 (v1.23–v1.46).
+Note: there is no v1.41 or v1.42 — iteration 41 was a no-gain audit and iteration 42's
+version jumped straight to v1.43.
+
+Focus-trace results (all re-counted independently this run): the 7 snapshot categories
+missing from the multiples table are Synthetics, CEX, Algo-Stables, Restaked BTC,
+Stablecoin Issuer, Options Vault and Reserve Currency — iteration 39's claim that
+they "have neither board rows nor live protocols" is FALSE for CEX (9 live) and true
+for the other 6 (0 live each); the snapshot has 53 distinct categories (46 in the
+table + 7 missing); categories with live protocols but no board row are 14 including
+CEX, 13 outside it — exactly the table's 13 rows; categories with no board row and no
+live protocols are 6 (the missing non-CEX ones). The hardcoded lists: removing Bridge
+adds 21 rankable protocols, Canonical Bridge 15, Liquid Staking 24, Liquid Restaking
+3, Restaked BTC 2, CEX 38 — every NOT_A_LAUNCH category is load-bearing;
+WRAPPED_WORD alone excludes 5 rows; EXCHANGE_START is redundant under every reading —
+the board is identical without the prefix rule at all, identical with all 56 snapshot
+CEX names as the prefix list (iteration 39/40's "60 snapshot CEX names" is itself
+wrong in the log: the CEX category holds 56 protocols, 45 with null market cap), and
+no pre-token protocol is excluded by EXCHANGE_START alone (the 14 pre-token names it
+matches — binance-bitcoin, binance-staked-eth, bitfinex, bitget, bybit, coinbase-bridge,
+gemini, kraken-bitcoin, okx-xbtc and the rest — all fail another rule too). Version
+names: 11 pre-token protocols are left off on the version rule alone (the v1.34 list,
+largest RocketSwap Anubis V2 at $350M TVL); CommunityV3 is the only pre-token name
+ending in a version marker with no space before it; no protocol name ends in x.y.z;
+every spaced version-marker name is caught by VERSIONED. Other code-comment numbers
+re-verified: main.ts has three exit(1) and one exit(2) — iteration 43's claim stands
+(the third exit(1) is the IMAGE_NAME check); the app.js comment "13 of the 46
+categories have live-token protocols but no board row" is true within its stated
+scope (the 46 are the table's categories, and 13 of them have live protocols but no
+board row); the app.js comment "for the top three rows, one peer at 2.9747" is the
+Risk Curators live protocol api3 (2.9747), and all 34 Risk Curators board rows read
+0.246* with ranks 1–3 included.
+
+Cross-checks run this iteration: the earlier iterations' audit scripts were re-run —
+iter38 111/111, iter39 205/205, iter41 206/206, iter42 307/307, iter43 217/217,
+iter44 237/237, and the iter36b held-out variant reproduces (mean Spearman over 4
+folds: median 0.380 vs radar-2 0.380 vs OLS 0.374; OLS coefficients flip sign across
+folds). Iteration 40's script reports 219 pass, 2 fail — both are its own stale
+hardcoded size expectations from v1.40 (dossier file 648,044 B, dashboard source
+37,291 B), not dossier flaws: the current sizes are 648,078 B and 37,325 B, the deltas
+explained by the v1.44 (+9 B) and v1.45 (+25 B) wording changes. Lesson recorded again
+from this run: the audit's own script failed 17 checks on its first pass, and 15 of
+them were script bugs (board.json nests base_multiple/multiple_source inside
+model, not top-level; R.multiples holds 46 category rows with the global row
+rendered separately by app.js; the dashboard wraps sentences across lines, so text
+checks must normalize whitespace; Spearman must rank both orders over the same
+protocol list, not correlate two already-sorted lists; the age-on-119 variants use
+raw age, not log age — the previous iterations' +0.00/−0.01/−0.03 reproduce under
+raw age only; the worth-interval check must test the strict interior, since 0.6175
+is the endpoint itself; main.ts has three exit(1), not two). All 15 were fixed and
+re-run to 0 failures before any dossier conclusion was drawn — the verification
+script itself must be verified, same as the dossier.
+
 ## v1.45 — 2026-11-29: the 13 no-board-row categories are the ones outside the CEX category (iteration 44)
 
 What changed, and why: this iteration was the seventeenth independent confirmation audit
