@@ -135,18 +135,21 @@ class (dossier text 38,107 B expected — that is the v1.49 state, computed
 before the v1.50 fix added its +18 B and never updated — and the old comment
 text for B15/B16: the old unqualified wording is gone from the dossier text,
 which CONFIRMS the v1.50 fix); iter40 219 pass / 2 fail (stale size
-expectations, not dossier flaws). The audit script itself needed 8 fixes
-before its first clean run (3 extra-paren syntax errors, the multiples-table
-expectation for thin categories — the table shows the multiple the board
-uses, global 0.246* at live_n < 5, not the category median — comment-marker
-stripping for multi-line comment phrase checks, the Spearman alignment — the
-half implied values must be aligned to the fitted order over the same
-protocol list, not correlated in half order — the prediction-branch row
-count — polymarket-international is a Wait row, predict-fun is the only
-chain-less farm action — and the main.ts caps check — the caps are
-TEXT_MAX_BYTES 65_536, SCREENSHOT_CAPS max 4 × 524_288, dashboard 4_194_304);
-all fixed in the script, not the dossier, and re-run to 0 failures before
-any conclusion.
+expectations, not dossier flaws). The audit script itself needed 10 fixes before its first clean run (the
+board-md5 placeholder replaced with the real hash; 4 extra-paren syntax-error
+fixes — the same stray ")" in the String(...) details of the pooled-z, age,
+growth/chains and pooled checks; the multiples-table expectation for thin
+categories — the table shows the multiple the board uses, global 0.246* at
+live_n < 5, not the category median; comment-marker stripping for multi-line
+comment phrase checks; the Spearman alignment — the half implied values must
+be aligned to the fitted order over the same protocol list, not correlated in
+half order; the prediction-branch row count — polymarket-international is a
+Wait row, predict-fun is the only chain-less farm action; and the main.ts caps
+check — the caps are TEXT_MAX_BYTES 65_536, SCREENSHOT_CAPS max 4 × 524_288,
+dashboard 4_194_304); all fixed in the script, not the dossier, and re-run
+to 0 failures before any conclusion. After the fix, the script gained 4 more
+checks asserting the fixed wording, and the 3 pre-fix assertions were flipped
+to assert the old wording is gone.
 
 Verification of the fix: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out
 (board md5 972120dd… both times, data.js md5 b40f5d16…, dossier text
