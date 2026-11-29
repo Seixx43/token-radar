@@ -1,3 +1,167 @@
+## Iteration 51 — 2026-11-29: v1.51 — "token-bearing" states the category multiple over the wrong set in three places (twenty-fourth full audit)
+
+What happened: this iteration was the twenty-fourth independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angle the brief asked for: continue
+the new flaw class from iterations 49–50 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions) with new counterexamples — above all
+"all / every / ALL" without qualification, terms used with two meanings, and
+claims true only under one definition of a word. audit-iter51.mjs runs 226
+checks, 0 failures after the fix, and found 1 real text flaw, in three places.
+That resets the no-gain streak to 0 (iteration 48 found 0, iteration 49 found
+1, iteration 50 found 1, iteration 51 found 1), so the no-gain count is 0 of 3
+toward the playbook stop rule. Total improvements since v1.22: now 27
+(v1.23–v1.51).
+
+The flaw — "token-bearing" as the name of the set the category multiple is
+taken over, in the three sentences that state the multiple's definition. The
+dossier's own vocabulary defines "pre-token" as "record carries no token (no
+market cap, no CoinGecko id, no symbol)", so "token-bearing" = the record
+carries a token — and the methodology itself says the 14 dead protocols "record
+a token but a market cap of zero or less": dead tokens ARE token-bearing by the
+dossier's own words. But the model computes the multiple over positive-mcap
+protocols only. The three sentences:
+1. dashboard/index.html lede: "the median market-cap-to-TVL ratio of the
+   token-bearing protocols in its own category".
+2. dashboard/index.html methodology: "The category multiple is the median
+   mcap / TVL of the token-bearing protocols in the same category".
+3. lib/model.ts header prose: "were valued like the median token-bearing
+   protocol of its own category".
+A reader computing the median over mcap-recorded ("token-bearing",
+ratio-computable) protocols per fat category gets DIFFERENT medians in 4 of
+the 8 fat categories: Bridge 0.0884 vs stated 0.5567 (the dossier's own
+counterfactual confirms 0.0884), Yield 0.1206 vs stated 0.1914, Basis Trading
+0.4822 vs stated 0.6544, Liquid Staking 0.0343 vs stated 0.0406; the other 4
+(Lending, Dexs, Canonical Bridge, RWA) have 0 dead tokens and are unchanged.
+Verified two ways (Node median and Python statistics.median, agreeing to 4
+decimals). The README states the same definition correctly over "live-token
+protocols" ("the median mcap_usd / tvl_usd of the live-token protocols in the
+same category") — so the dashboard diverges from the README on this term, a
+divergence the iteration-46 README-vs-dashboard trace missed. The model.ts
+header also contradicts itself: its formula (line 14) says "live-token
+protocols of category C" while its prose (line 27) says the same median is
+that of "the median token-bearing protocol of its own category".
+Iteration 50 adjudicated "token-bearing" as NOT a flaw, but its stated reason
+("none states a count or a median of the token-bearing set") is factually
+wrong about the lede and methodology sentences, which DO state the median of
+the token-bearing set — so the adjudication never evaluated the main-clause
+median, and this is new evidence (a correction of the adjudication's premise),
+not a mere re-reading; it passes the iteration-49 distinguishing test (the
+literal reading produces a wrong checkable number). Fix (the README's exact
+wording): "token-bearing" → "live-token" in the three median sentences only.
+The fourth occurrence, index.html:158 ("tested three ways on the token-bearing
+protocols"), is NOT touched: its numbers reproduce under sample A
+(−0.063/−0.007/−0.051/−0.062/+0.135, n=158/183/138/162/113) and iteration 42's
+adjudication stands. No formula change — board byte-identical
+(md5 972120dd…), 198 rows, verdicts 107/73/18.
+
+What the full audit re-verified (audit-iter51.mjs, own reimplementation, no
+import of lib/model.ts): snapshot 758 protocols as of 2026-11-14, 40 watchlist,
+floor $50M, 10 fields, no parentProtocol; comparables 119 (live 128);
+global median 0.245988 by sort-pick and by quickselect, rounding to 0.2460;
+counterfactuals 0.2138 (128), 0.2046 (119+11 recorded-mcap exchanges), 0.1857
+(119+14 dead), 0.1725 (119+16), 0.1689 (144 token-recording with recorded
+mcap); all five odds bands with exact counts (160/108, 183/113, 139/63,
+163/34, 113/24); board rebuild matches out/board.json on all 198 rows (slug,
+implied, multiple, odds, source, rank); floor split 138/20, asterisk 122,
+watchlist rebuild from checkable conditions 60 (all 40 on the list pass, and so
+do the 20 above-floor rows — off the list only by the parent-protocol clause,
+which is not a snapshot field); multiples table 46 rows (13 zero-live + 25
+thin + 8 fat) each showing the multiple the board uses (category median at
+live_n ≥ 5, else the global 0.246*); 13 no-board-row categories outside CEX;
+live table 24 = the 24 largest of the 119 by mcap (the CEX exclusion is
+load-bearing: top 24 from 128 differs); held-out in all three splits (hash,
+file-order, even/odd): half odds inside 0.62–0.73 / 0.58–0.66 / 0.42–0.49 /
+0.16–0.25, top 10 the same ten with at most one adjacent swap, Spearman inside
+0.9980–0.9992 under two procedures (Pearson over midranks and the
+counting-rank procedure, agreeing), swing ≤ 1.5 under the n≥3 rule in all
+three splits (half-to-full 1.1010/1.1010/0.9701, half-to-half
+1.2214/1.1256/1.4750); verdict rule complete (worth (0.4532, 0.6175], gas
+[22, 34), wait [0.2124, 0.4532)) and reproduces all 198 verdicts from the
+stated rules alone; version-marker rule "after a space" with CommunityV3 the
+only pre-token name ending in a marker without a space, 11 excluded by the
+version rule alone (largest RocketSwap Anubis V2, $350M TVL); hold "(under 180
+days)"; pooled +0.02 growth and −0.03 chains by the stated demeaning
+procedure; Wilson 95% intervals 0.153–0.278 and 0.147–0.297 contain the exact
+bounds; pooled z −4.5 (3y+) and −4.0 (no-date) vs the coin-flip band, and
+|z| = 0.08 between the two bottom bands; age correlation −0.04 on the 87
+comparables with a listing date (log age; on 119: log age +0.03/−0.01/−0.03
+under null→0/365/mean — the procedure must be stated when the number is
+quoted); growth regression on the 119 (R² 0.14 without, 0.15 with, t = −0.71);
+farm position $50–$150 (capital tiers 162/31/5/0 — the $250 tier is the only
+unused branch); gas $9–$18 on 30-day cheap-chain farms; "no protocol farmed
+on Ethereum earns the top verdict" (first-chain Ethereum 57 rows, 0 Worth;
+any-chain 98 rows, 33 Worth, incl. ranks 2–5); the v1.50 qualifications
+present in all four places; main.ts caps (text 65,536, screenshots max 4 ×
+524,288, dashboard 4,194,304) and three exit(1) + one exit(2); data.js rows
+identical with board.json on all shared fields and matching an independent
+rebuild; vendor byte-identical with the kit (md5 5ba220c2…).
+Part C (new flaw-class trace): every "all / every / ALL" claim checked —
+"the same multiple applies to every protocol in a category" (v1.47 fix
+stands); "no board row in this category" (13 = 10 thin + 3 fat, outside CEX);
+"every category the board ranks" (33 = 13 zero-live + 15 thin + 5 fat);
+"no protocol name is ever special-cased" (dash clause limits it to the
+scoring formula; the paragraph states all four name rules; no number wrong —
+iteration 49's adjudication stands); "it does not use any name list" (same
+scope); "the board shows the market's own value for them" (loose word in the
+live section, next sentence says "this table" — iteration 48's adjudication
+stands); "all 198 rows pre-token"; "the flag never changes ranking"; "the
+peer set is never empty"; "no name ends in x.y.z"; "Top 10 always by implied";
+"every term is fitted from the snapshot" (scope pinned by "these two terms");
+"every live-token protocol outside the CEX category" (119, exact); dual
+meanings checked — "live" (live table = 24 largest of 119; "live-token" =
+positive mcap, non-CEX; "live view" = the table), "ranked" (board = all
+rankable), "watchlist" (40 slugs, minimum TVL $51,272,081), "category"
+(disjoint counts), "multiple" (6 distinct multiples in use), "exchanges" vs
+"CEX category" (both readings give 119); every farm plan's steps reproduce
+on all 198 rows (verdict text, gas, hold, weekly action, snapshots) except
+the known cosmetic: predict-fun is the only farm action that never names its
+chain (prediction branch), but both its chains (Binance, Blast) price
+$2/week so its $14 gas reproduces under every chain reading — not fixed.
+Cross-checks of previous iterations' scripts, all re-run: iter47 246/246,
+iter49 216/216, iter36b reproduces (median 0.380 vs radar-2 0.380 vs OLS
+0.374); iter48 284 pass / 3 fail — all three are stale size expectations
+from v1.48 (dossier text 38,097 B, dossier total 648,590 B, header "Files: 3
+(37828 bytes)"), not dossier flaws: the current sizes (38,119 B text,
+648,112 B total, 37,850 B dashboard source) are within limits and the
+difference is exactly the text changes since v1.48 — v1.49 +10 B (index.html),
+v1.50 +18 B (app.js), v1.51 −6 B (index.html), measured directly from git
+(13,533→13,543→13,537 and 17,593→17,611); iter50 206 pass / 3 fail — same
+class (dossier text 38,107 B expected — that is the v1.49 state, computed
+before the v1.50 fix added its +18 B and never updated — and the old comment
+text for B15/B16: the old unqualified wording is gone from the dossier text,
+which CONFIRMS the v1.50 fix); iter40 219 pass / 2 fail (stale size
+expectations, not dossier flaws). The audit script itself needed 8 fixes
+before its first clean run (3 extra-paren syntax errors, the multiples-table
+expectation for thin categories — the table shows the multiple the board
+uses, global 0.246* at live_n < 5, not the category median — comment-marker
+stripping for multi-line comment phrase checks, the Spearman alignment — the
+half implied values must be aligned to the fitted order over the same
+protocol list, not correlated in half order — the prediction-branch row
+count — polymarket-international is a Wait row, predict-fun is the only
+chain-less farm action — and the main.ts caps check — the caps are
+TEXT_MAX_BYTES 65_536, SCREENSHOT_CAPS max 4 × 524_288, dashboard 4_194_304);
+all fixed in the script, not the dossier, and re-run to 0 failures before
+any conclusion.
+
+Verification of the fix: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out
+(board md5 972120dd… both times, data.js md5 b40f5d16…, dossier text
+38,119 B < 65,536, dashboard source 37,850 B < 64 KB, 0 URLs in HTML
+attributes/CSS/JS imports, 0 console errors on re-shoot); re-shoot with
+shots.py (1440×900, each ≤ 512 KiB); 1-board.png (147,566 B) and
+3-filtered.png (149,818 B) changed for real — the pixel diff vs remote is
+confined to the lede paragraph (rows 150–249, 17,967 px, max delta 172; the
+3-filtered copy is the identical lede diff plus 6 pixels at 1/255
+antialiasing noise) — both need uploading by the parent; 2-detail.png
+re-shoot landed 1px lower (pixel-perfect after a 1px shift, 0 pixels
+different) so the remote bytes were restored, no upload; final rebuild
+(dossier md5 8ae6fed6…) embeds the final screenshot set; audit-iter51.mjs
+re-run against the final build: 226 pass, 0 fail.
+
 ## Iteration 50 — 2026-11-29: v1.50 — "live-token" without the outside-CEX qualification in four places the v1.48 fix never reached (twenty-third full audit)
 
 What happened: this iteration was the twenty-third independent confirmation

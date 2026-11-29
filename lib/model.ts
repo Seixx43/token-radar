@@ -24,7 +24,7 @@
 //   implied     = max(1, round(tvl_usd x multiple(C) x odds(age)))
 //
 // The multiple is an estimate of the market cap a token would carry at launch if the protocol
-// were valued like the median token-bearing protocol of its own category; mcap_usd in the
+// were valued like the median live-token protocol of its own category; mcap_usd in the
 // snapshot is circulating market cap, not fully diluted value, so the implied value is a
 // circulating-cap estimate too. The odds are the expected-value weight: a protocol that has
 // run three years with no token belongs to a band where 79% of its peers already have one, so
