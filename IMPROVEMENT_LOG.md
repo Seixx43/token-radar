@@ -1,3 +1,128 @@
+## v1.36 — 2026-11-29: the growth regression states the numbers its own sample computes (iteration 35)
+
+What changed, and why: this iteration was the eighth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, not a repeat of
+iteration 34's claims. It re-tested everything settled and found it all reproducing (see
+below), then found one real defect, in the same class as every fix since v1.29 — a stated
+number that does not reproduce under the procedure the dossier itself implies. The brief
+also asked for a trace of every rounded number in the methodology and README, and for any
+other procedure claim that reproduces only under one procedure, like the pooled +0.04 of
+v1.35.
+
+The defect: the methodology's growth-regression numbers reproduce only on an unstated
+subsample. It says "a fitted log-linear regression (adding 7-day growth leaves R² at
+0.09, and the fitted growth coefficient is statistically indistinguishable from zero,
+t = −0.13)", in a sentence scoped to "the token-bearing protocols" — the 119 comparables
+the dossier defines everywhere else (the growth correlation −0.08, the chains +0.01 and
+the pooled +0.02 are all computed on the 119). But on the 119, log(mcap) on log(TVL) +
+growth gives R² = 0.15 with growth and 0.14 without it, and t = −0.71 — not 0.09 and
+−0.13. The stated numbers reproduce only on the 87 comparables that carry a listing date
+(R² = 0.0938/0.0936, beta = −0.0033, t = −0.127), a subsample the dossier never names:
+no "87" appears anywhere in the methodology, the README or the model comment, and the
+regression itself uses no listing date — nothing in it needs one. The age-controlled
+variant on the 87 (R² 0.11, t = −0.20) and the log(mcap/TVL) variants (t = −0.84 on the
+119, −0.61 on the 87) match neither figure, so the 87-without-age regression is the
+unique source of the stated numbers. The conclusion is unchanged under either sample —
+growth is statistically indistinguishable from zero either way (t = −0.71 and −0.13 alike),
+and R² barely moves when growth is added (0.14 to 0.15 on the 119) — but the dossier
+stated numbers its own named sample does not compute. The fix restates the regression
+from the sample the sentence itself scopes to, all 119 comparables: "adding 7-day growth
+leaves R² essentially unchanged, 0.14 without it and 0.15 with it, and the fitted growth
+coefficient is statistically indistinguishable from zero, t = −0.71". Changed in
+dashboard/index.html only — the R² and t figures appear nowhere else (the README and the
+model comment state only the correlations and the fold-instability claim, both of which
+reproduce: the full log-linear model's coefficients flip sign between folds under all
+three half-splits — growth under every split, chains and age under two of them).
+
+Re-verified in the same audit, all with own computations (audit-iter35.mjs, 114 checks,
+0 fails, plus probe-iter35-ols.mjs for the OLS cross-checks): the odds bands recompute
+exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) = 0.4532, (163, 34) =
+0.2086, (113, 24) = 0.2124; the bottom two bands indistinguishable, two-proportion
+z = −0.076 pooled and unpooled, Wilson 95% (0.15–0.28) vs (0.15–0.30) under two
+procedures, and the no-date band sits z = −4.00 from the coin-flip band; 79% of the
+3-years-or-more band already have a token); the comparables are 119 with a global median
+of 0.2460 (sort-pick and quickselect agree, 0.245988); the counterfactuals stand (global
+median 0.1857 counting the 14 dead non-CEX tokens, 0.1725 counting all 16, 0.2138 counting
+the 9 exchanges, Bridge 0.5567 → 0.0884 with its 2 dead tokens; the smallest live market
+cap $48,331; Basis Trading's largest ratio 36.17 with median 0.6544); the board rebuilds
+identically from an independent reimplementation of the rankable rule, the multiples, the
+odds and the verdicts (0 mismatches on all 198 rows; reader arithmetic from the displayed
+4-decimal multiple and odds reproduces every implied value to the dollar, worst gap $0;
+verdicts 107/73/18 with 0 mismatches; the top 10 are as stated, ranks 6 and 7 Bittensor
+dTAO $86,907,188 and BitFi Basis $86,853,263; no two rows share an implied value; the $1
+implied floor never binds — the smallest raw implied value is $490,307; 0 board rows use
+a clamped multiple); the stated verdict rule reproduces all 198 verdicts, and the sweeps
+hold (worth (0.4532, 0.6175] — 0.4532 flips 20, 0.6175 flips 0, 0.618/0.62 flip 53; gas
+[22, 34) — 21 flips 22 rows, 22 flips 0, 34 flips 22; wait [0.2124, 0.4532) — 0.2123 flips
+7, 0.2124 flips 0, 0.4532 flips 24; the rounded wait line 0.45 flips 0); the README's
+rounded 2-decimal odds (0.68/0.62/0.45/0.21, the exact half-up roundings of
+0.675/0.6175/0.4532/0.2086, with the exact counts alongside) flip no verdict and move no
+implied value by more than 0.74%; the $1/$2 weekly-gas ambiguity flips no verdict either
+way ($1 chains are exactly Tron, Solana and Bitcoin); the gas figures hold (shortest
+Ethereum farm $34, 0 Ethereum rows earn the top verdict out of 57, cheap-chain 30-day
+farms $9–$18 over 87 rows; stellar-amm at 180 days and strato-cdp at 183 hold 45 days;
+no protocol sits exactly on a capital tier; every farm row's total gas is weekly × weeks
++ the $4/$8 setup fee); the floor split is 138/20 with Sentora at $2,757,585,593
+($2.76B); the integrity flags are 7 (the largest Shift DeFi +4,448.4747%, which rounds to
+4,448%; Anemoy Capital fell 72.7093%, which rounds to 73%); the live table is exactly the
+top 24 of the 119 (Rain $2,646,363,290, 24th Merlins Seal $43,782,431, the 6 missing from
+the overall top 24 exactly the 6 CEX); the version-marker rule verifies (11 exclusions,
+largest RocketSwap Anubis V2 at $350,253,227; CommunityV3 the only pre-token name ending
+in a marker with no space, on the board at rank 88 with implied $4,023,172; the stated
+rule with "after a space" builds 198 rows, without it 197); the watchlist is 40/40
+rankable and on the board; the held-out numbers reproduce under all three splits (hash
+parity, file order, even/odd): the odds ordering holds in both halves of every split, the
+fitted odds sit between the two half-sample estimates, the half odds sit inside the stated
+ranges (0.62–0.73, 0.58–0.66, 0.42–0.49, 0.17–0.25), the top 10 are the same ten in every
+half with at most one adjacent swap (one half swaps ranks 6 and 7 under every split),
+Spearman is 0.998–0.999 in every half under both the Pearson-on-ranks and the 6Σd²
+procedures (0.9990/0.9986 hash, 0.9980/0.9986 file-order, 0.9991/0.9990 even/odd), and
+the median swing under the n≥3 rule peaks at 1.4750 (even/odd, half-to-half, Bridge),
+1.2214 (hash, half-to-half, Dexs) and 1.1256 (file-order, half-to-half, Dexs), with
+half-to-full peaks at most 1.1010 — all within "up to 1.5" under both swing definitions;
+the growth rejection re-runs on the 119 (r = −0.08, chains +0.01, age −0.04 under both
+integer-day and fractional-year age, pooled within-category +0.02 under both the
+demeaned-deviations and the sums-of-squares procedures (0.0176); the Fisher-z weighted
+mean over categories with ≥8 live protocols is 0.0405 and over ≥3 live is 0.0669 — the
+dossier now names the demeaning procedure, so its +0.02 is the one that reproduces; the
+tokenization correlations by age band reproduce the stated
+−0.063/−0.007/−0.051/−0.062/+0.135 as point-biserial correlations of 7-day growth against
+the has-token indicator within each band with nulls excluded, under both the direct
+Pearson and the group-means formula); the detail-view peers reproduce every stated
+multiple (0 mismatches of 198; the global set is 119); the multiples table census is 13
+zero-live + 25 thin + 8 fat, with 15 thin and 5 fat categories ranked, 10 thin + 3 fat
+(Bridge, Canonical Bridge, Liquid Staking) with live protocols but no board row, and the
+"Used as" labels match the recomputation; the Wait rows carry 6-step monitoring plans
+(all 18 mention the 2027-02-14 re-check, none carries deposit/wallet/weekly-action
+language) and the farm rows 7 steps, every step stating its recomputed gas, hold, capital
+and setup fee, all steps 20–600 characters.
+
+No formula change: the board is byte-identical to v1.19–v1.35 (md5 972120dd), 198 rows,
+verdicts 107/73/18. Verification, all after the fix: the audit script re-run with the
+corrected statements encoded gives 114 checks, 0 fails (the OLS numbers now stated are
+the ones the natural all-119 regression computes, cross-checked a third way by the
+closed-form correlation-matrix R²: 0.1471/0.1434 on the 119, 0.0938/0.0936 on the 87).
+The rebuild is clean (exit 0: 758 protocols, 40 watchlist, 198 rows); the dossier is
+647,519 B with 37,040 B of text (cap 65,536 B); the dashboard source is 36,771 B (cap
+64 KB) with no URLs in HTML attributes or imports; the screenshots are 3 × 1440×900
+(147,747 / 159,004 / 150,014 B, all ≤ 512 KiB) with 0 console errors; the DOM check
+renders the new sentence, the old R² 0.09 / t = −0.13 sentence is gone, the multiples
+table has 47 rows, the board 198, the legend reads "122 of 198 rows", and Sentora's
+detail shows its 3 formula rows plus all 119 peers. All three screenshots re-render
+byte-identical to the remote (verified by direct cmp), so nothing needs uploading this
+iteration — the changed sentence sits below the fold in all three shots.
+
+Context, arrived while this iteration ran (grade-watch 2026-11-29 07:17 WIB): the live
+entry v1.22 "True Evidence" was judged at a 70.58% win rate (90% interval 65.14–76.03%),
+rank 16,477 of 22,306, prize rank 16,328, record 6W/4D/2L, status finished,
+prize-eligible, provisional — +16.29 points vs v1.19 (54.29%; the intervals do not
+overlap, so this is a real improvement), +14.78 vs v1.16 (55.80%), −5.09 vs v1.13
+(75.67%, intervals overlap, so not conclusively below v1.13). The grade changes nothing
+about this audit's task: the 14 improvements accumulated since v1.22 still wait for
+perfection and quota recovery before any submit.
+
 ## v1.35 — 2026-11-29: the version-marker rule states its space, the worth line states its exact band values, the hold states its day count, and the pooled correlation states its procedure (iteration 34)
 
 What changed, and why: this iteration was the seventh independent confirmation audit the
