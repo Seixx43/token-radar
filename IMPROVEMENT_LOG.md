@@ -173,8 +173,8 @@ differed from remote in only 9 pixels by 1/255 (antialiasing noise, not a
 was restored instead of uploading a noisy twin; 1-board.png and 2-detail.png
 were byte-identical to remote. Dossier 648,600 B (+10 B from the fix), text
 38,107 B, dashboard source 37,838 B. No screenshot needs uploading. Local
-commit (text only, screenshots byte-identical to remote): [commit to be filled
-by parent after push].
+commit 0ee8f98; text pushed to remote main (screenshots byte-identical to
+remote, no upload needed).
 
 ## Iteration 48 — 2026-11-29: no-gain audit — the per-row model values in data.js, data.js vs board.json, and the claims in vendor/makefun-board.ts (twenty-first full audit)
 
