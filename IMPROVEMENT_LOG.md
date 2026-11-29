@@ -1,3 +1,305 @@
+## Iteration 57 — 2026-11-29: NO GAIN — third no-gain audit since the reset (thirtieth full audit) — PLAYBOOK STOP RULE REACHED
+
+What happened: this iteration was the thirtieth independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angles the brief asked for: continue
+the new flaw classes from iterations 49–56 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions; rules the dossier states and then violates
+itself; commands that do not produce what they claim; set names that do not
+match the samples the tests actually ran on; endpoint values as attained
+values; robustness to uncounted costs) with new counterexamples — above all a
+re-examination of settled set-aside adjudications for wrong factual premises,
+as iterations 51, 52, 53, 54, 55 and 56 did. audit-iter57.mjs runs 274 checks,
+0 failures. That makes the no-gain count 3 of 3 toward the playbook stop rule
+(iteration 48 found 0, iterations 49–54 found 1 each, iterations 55, 56 and 57
+find 0) — THE STOP RULE IS REACHED: the iteration loop stops here, the entry
+is declared perfect, and the only remaining step is the submit when the quota
+recovers (the quota-watch cron is already installed). Total improvements since
+v1.22: still 30 (v1.23–v1.54). The audit script itself needed fixes before its
+first clean run — all script bugs or false premises of mine, not entry flaws:
+the null-mcap filter counted gecko-only (14) instead of gecko-or-symbol (272);
+the peer-median and peer-set checks read `r.base_multiple` /
+`r.multiple_source` instead of the nested `r.model.*` fields (all 198 rows
+"bad" on a field that does not exist); the G1 endpoint checks assumed plain
+rounding for stated ranges (see the outward-rounding finding below — the
+dossier rounds ranges outward, so the check's premise, not the dossier, was
+wrong); the G21b generic-fallback count (23) included 3 Wait rows, while the
+iter53 figure counts farm rows only (20); the G36 log null->mean check used
+the log-of-mean-age filling (-0.0359 -> -0.04) where the recorded -0.03 comes
+from the mean-of-log-age filling (-0.0316). First run: 264 pass / 8 fail;
+after the fixes: 274 pass / 0 fail (the count grew by 10: the swing
+outward-rounding check and the G36 sensitivity check were added).
+
+The one near-call, adjudicated — the held-out range endpoints (G1). The
+first run flagged two endpoints as unattained: the 3-years-or-more half-odds
+range is stated 0.16–0.25 but the attained minimum over the six halves is
+0.1687 (plain rounding gives 0.17, not 0.16), and the Spearman range is stated
+0.9980–0.9992 but the attained maximum is 0.999140 (plain rounding gives
+0.9991, not 0.9992). Both are explained by ONE convention, verified against
+every stated range in the dossier: the dossier states ranges with OUTWARD
+rounding — floor the low end, ceil the high end — so the stated range always
+contains the exact values. The convention reproduces exactly: under-1-year
+min 0.6203 -> floor 0.62, max 0.7284 -> ceil 0.73; 1–2 years 0.5833 -> 0.58,
+0.6552 -> 0.66; 2–3 years 0.4203 -> 0.42, 0.4857 -> 0.49; 3-years-or-more
+0.1687 -> 0.16, 0.25 -> 0.25; Spearman min 0.998007 -> floor 0.9980, max
+0.999140 -> ceil 0.9992; swing maximum 1.4750 -> ceil 1.5; and the Wilson
+intervals 0.153–0.278 / 0.147–0.297 fit the same convention (exact bounds
+0.1533–0.2773 / 0.1471–0.2966). The plain-rounding premise was the wrong test
+for a RANGE statement — a range's job is to contain the values, which is the
+iter43 containment lesson, and every range in the dossier does exactly that.
+The same probe confirmed the Spearman values are identical under all three
+procedures tried (midrank, plain-rank, rank-order: 0.998576 / 0.998978 /
+0.998007 / 0.998553 / 0.999140 / 0.999032) and under raw vs rounded half odds,
+so no procedure choice moves the endpoints. SET ASIDE — and the corrected
+understanding is a new fact about the dossier's convention (not previously
+recorded): ranges are stated outward-rounded throughout. No text changes.
+
+What the full audit re-verified (audit-iter57.mjs, 274 checks, own
+reimplementation): the settled core — snapshot shape (758 protocols, floor
+$50M, watchlist 40, 10 fields, no parentProtocol); comparables 119 / live 128
+/ dead 16 (14 + 2) / null-mcap token-recording 272 (gecko OR symbol non-null)
+/ pre-token 342 / mcap-recorded 144; global median 0.245988 (two procedures)
+and all five counterfactuals (128 -> 0.2138, 119+11 -> 0.2046, 119+14 ->
+0.1857, 119+16 -> 0.1725, 144 -> 0.1689); fat medians and the 8 fat / 25 thin
+/ 13 zero-live split; all five odds bands with counts; the board rebuild
+(slugs = watchlist + rankable, 198 rows, implied/verdict arithmetic on all
+rows, verdicts 107/73/18); all three line sweeps across the open intervals
+(worth 0.46–0.61, wait 0.22–0.45, gas 23–33, all flip 0); capital/hold/
+weekly-gas tiers (162/31/5/0, 49/31/118, 57/29/112); floor split 138/20;
+the watchlist rebuild (60 under the checkable conditions alone, same 20
+off-list) and all 40 watchlist slugs pre-token and rankable; the version rule
+(11 alone, RocketSwap Anubis V2 $350,253,227, CommunityV3 rank 88); the
+hardcoded lists; Wilson intervals and pooled z (-4.5 / -4.0, bottom-vs-bottom
+|z| = 0.08) with the exact bounds inside the stated ranges and the 3y+
+interval entirely inside the no-date interval; age correlation -0.04 on the
+87 with a listing date (log age; raw age also -0.04 on the 87) and the 119
+variants (raw +0.00/-0.01/-0.03, log +0.03/-0.01/-0.03-or--0.04 by filling —
+see G36 below); growth regression on 119 (R² 0.14/0.15, t = -0.71) and on 87
+(R² 0.09/0.09, beta -0.0033, t = -0.13); pooled demeaned +0.02 growth /
+-0.03 chains; tokenization per band (sample A); held-out in all three splits
+(half odds in range, fitted odds between halves, top 10 same ten with at most
+one adjacent swap, Spearman in 0.9980–0.9992 under three procedures, swing
+<= 1.5); multiples table (46 rows, every multiple/live_n recomputed); live
+table (24 largest of the 119); peer union 119 and peer median = stated
+multiple on all 198 rows; Wait rows (18, verdict + 5 steps, re-check
+2027-02-14, gas-independent); integrity flags (7, Shift DeFi rank 66,
++4448.4747%); data.js == board.json; dossier limits and the gate call
+(byte-identical under both cap sets); README-vs-dashboard agreement; the $1
+base × odds rounding; the v1.52 wording-rule regression (banned forms 0x
+outside the README rule line itself, which quotes the forbidden phrase once);
+the v1.53 README run-command regression (both commands set
+MAKEFUN_OUTPUT_DIR=out; main.ts defaults to /output; exactly three exit(1)
+and one exit(2)); the v1.54 "tested three ways" regression (the sentence
+names the actual samples; "token-bearing" 0× everywhere); and all the
+iteration-55 and iteration-56 fresh checks (Basis Trading outlier
+bitway-earn 36.1701; gas endpoints as attained values; the "no token" census;
+"multiples above are taken from all 119"; headline figures; the 13/15/5
+board-category split; "no dependencies"; "the model never fetches anything";
+"Every multiple is clamped"; the +$3 gas robustness; predict-fun; the
+detail-view edge cases; the lede adjudication; the exit-1 claim; the clamp
+sentence's 14 outside-band raw medians; farm-step counts 7/6; the broad
+exchange-name reading; the detail-view intermediate within $1; one multiple
+per category; all 198 rows pre-token; the open-interval sweeps; "above $30 of
+gas the verdict drops a tier"; the 7 flagged rows; hold weeks 9/7/5; the
+unused $250 tier; ranks 6–7 near $87M; "79%" = 129/163 and "most peers" =
+108/160; Wilson z -0.076 and the 3y+ interval inside the no-date interval; 6
+distinct multiples, largest used 0.6544; mcap = circulating).
+
+Fresh checks new in this iteration (Part G), all passing:
+- G1 the held-out endpoints as attained values — adjudicated above (outward
+  rounding; all five ranges + Wilson + swing fit the convention exactly).
+  Exact six half odds per band printed by probe-iter57.mjs (3y+:
+  0.1905/0.2278/0.25/0.1687/0.1707/0.2469); the ranks 6/7 swap occurs in at
+  least one half; ranks 6/7 are bittensor-dtao $86,907,188 / bitfi-basis
+  $86,853,263.
+- G2 the capital/hold boundaries: NO snapshot protocol sits exactly on a
+  capital boundary ($100M/$1B/$5B) — the "$100 to $1B" reading is unexercised
+  at the $1B/$5B joins, so no boundary row can contradict it. The HOLD
+  boundaries ARE exercised, one row each, and both are exactly right:
+  stellar-amm is exactly 180 days old and its verdict step says "over 45
+  days" (the dossier's "(under 180 days)" pin), and yuzu-money is exactly 365
+  days old and its verdict step says "over 30 days" ("under a year" excludes
+  it). The hold and capital rules reproduce on every board row.
+- G3 "Values are rounded to whole dollars" (index.html) — set aside with the
+  reasoning recorded: the paragraph's subject is the implied value (its first
+  sentence is the formula), the odds in the same paragraph are 4-decimal so
+  "Values" cannot mean every number in it, the README's twin sentence pins it
+  to implied value, and every board implied value IS a whole-dollar integer.
+  Same "context rescues it" class as the iter48 live-section adjudication; no
+  new fact (iter54 D2 already weighed it).
+- G4 the normative-word sweep (claims no earlier iteration explicitly
+  checked): "The multiples table lists every category the board ranks" (all
+  33 present); "Only protocols whose recorded market cap is positive count as
+  comparables" (the 119 are exactly positive-mcap non-CEX); "The peer set is
+  never empty" (global 119, category >= 5); "The Top 10 is always by implied
+  value" (renderTop10 sorts by implied desc); "the model never fetches
+  anything" (no fetch/XHR/http client); "no dependencies, standard library
+  only" (no dependencies field; every import is node: or local); "The
+  watchlist itself passes that rule already" (all 40 pass the version rule);
+  "each of them passes every checkable watchlist condition" (the 20
+  above-floor rows pass size, no-token, no-version, no-wrapped, no-exchange-
+  start, no NOT_A_LAUNCH category); the watchlist rebuilt from checkable
+  conditions alone gives 60, not 40; "parentProtocol is not one of the ten
+  fields"; "The snapshot is fixed and read-only" (main.ts writes only under
+  the output dir); "The model's constants: only the multiple's band and the
+  live-count floor are tuned" (MODEL holds exactly 3 constants); "How many
+  live-token protocols the Live token view carries" (LIVE_ROWS = 24);
+  "change_7d / chain count are not model inputs" (change_7d never appears in
+  the scoring path; chains.length occurs exactly once in lib/model.ts, as the
+  chainOf presence guard; no "chains" at all in the scoring path); "every
+  term is fitted from the snapshot" (implied = TVL x multiple x odds only,
+  rebuild matches on all 198); "the farm plan's numbers are design choices"
+  (stated in both files); "no protocol farmed on Ethereum earns the top
+  verdict" (57 first-chain-Ethereum rows, 0 Worth); "the same farm on a cheap
+  chain costs $9–$18" (min $9 and max $18 both attained on 30-day
+  cheap-chain farms); "the shortest Ethereum farm runs about $34, five weekly
+  actions plus the setup" (min $34 = 5x$6+$4, attained); "the position stays
+  small" (largest capital/TVL under 0.5%); "The multiples above are taken
+  from all 119" (every fat multiple is a median of its own category's live
+  subset of the 119); "the largest, Shift DeFi, rose 4,448%" (largest
+  |change| on the board); "The top verdict needs launch odds of 0.61 or more
+  and the whole farm's gas at or under $30" (every Worth row satisfies both);
+  "above $30 of gas the verdict drops a tier" (high-odds rows split exactly
+  on the gas line); the gas approximation itself ($6/$1/$2 weekly, $4/$8
+  setup, all three weekly tiers used); "one live Basis Trading protocol
+  records a ratio above 36, and the category's median is still 0.6544"
+  (bitway-earn, exactly one); "The floor is a size line" (20 above-floor rows
+  ranked); "rank 1 itself, Sentora at $2.76B" (rank 1, TVL $2,757,585,593, not
+  on the watchlist); "of the 158 board rows outside the watchlist" (198-40);
+  "A protocol is pre-token when its record carries no token" (every board row
+  null mcap/gecko/symbol); "The board ranks EVERY rankable protocol" (board
+  slugs = watchlist + rankable); "never mixed into the ranked board" (no
+  live-token protocol on the board); "The watchlist is the floor: every slug
+  it names is ranked, whatever its TVL" (all 40 on the board).
+- G5 the integrity-flag boundary: no protocol has |7-day change| exactly 50%
+  (the "bigger than 50" boundary is unexercised); flagged rows are exactly
+  |change| > 50; every flag sentence states the recomputed direction and
+  rounded move; Shift DeFi's +4448.4747% is the largest move on the board.
+- G6 the farm-step length gate: every step is 20..600 chars (min/max within
+  the gate on all 1,362 steps); no step is truncated (none ends "...").
+- G7 the multiples-table "Used as" census: 13 "no board row in this
+  category" / 5 "category multiple" / 28 "too few live — global used instead"
+  (+ the global fallback row = 47 rendered rows).
+- G8 the odds table in data.js: all five bands exact (160/108/0.675,
+  183/113/0.6175, 139/63/0.4532, 163/34/0.2086, 113/24/0.2124).
+- G9 the dossier header "Files: 3 (37923 bytes)" matches the actual dashboard
+  source size; the dossier text names all 3 dashboard files; the dossier is
+  648,186 B with 3 embedded screenshots.
+- G10 main.ts header claims: the header invocation matches the README command
+  and the kit RULES.txt; "Node 22.18+" matches competition.yaml ("Node.js
+  22.18 or later"); the header's read/write description matches main.ts.
+- G11 no TODO/FIXME/XXX/HACK in any entry file.
+- G12 the RULES.txt "Keep each screenshot at 300 to 350 KB" recommendation:
+  ours are 147–159 KB, below the recommendation — but the recommendation
+  exists because three screenshots at the 512 KiB cap would exceed the
+  dossier, and ours are small (dossier 648,186 B <= 1.5 MiB). Not a flaw.
+- G13 data.js early_size 158 = board rows outside the watchlist.
+- G14 verdict-text branch coverage: every Farm-small row has odds 0.4532
+  (coin-flip text, exactly 24 rows) or >= 0.61 (expensive-gas text, "eats a
+  small position") — no other odds value reaches Farm small.
+- G15 every Wait verdict states its odds, its band and "records no token" on
+  all 18 rows.
+- G16 the re-check date 2027-02-14 is the snapshot date + 3 months, carried
+  in the verdict step and the reminder step of all 18 Wait rows.
+- G17 "no protocol name is special-cased" / "it does not use any name list":
+  the scoring functions (multiples, odds, implied) contain no ".name" at all;
+  implied values recompute from TVL/category/age alone on all 198 rows; the
+  name lists live only in eligibility (isRankable) and the farm-plan text.
+- G18 "every term is fitted from the snapshot": implied = TVL x multiple x
+  odds, nothing else; the only tuned numbers are the MODEL band/floor
+  (0.03/1.0/5), stated as tuned.
+- G19 "Both fitted terms were tested held-out the same way": the odds term
+  via three half-splits (six halves, all non-empty, summing to 758) and the
+  median term via half-sample medians (swing <= 1.5) — "the same way" is
+  held-out by splitting in half, which both tests do; the dossier never claims
+  the two tests used the same split seed.
+- G20 the README's held-out odds ranges are the three-split ranges under the
+  outward-rounding convention (G1).
+- G21 set-asides re-examined for new factual premises: (a) "the board shows
+  the market's own value for them" — no new fact (the live sentence is
+  followed by "this table" naming the live table; "the board" introduces the
+  page's tables elsewhere too); (b) weeklyActionFor "not a generic list" —
+  the fallback is the map's default branch: exactly 20 farm rows fall through
+  to it (23 rows total including 3 Wait rows, which carry no farm plan);
+  (c) "The category median alone ties every variant" — iter36b re-run
+  reproduces (median 0.380 vs radar-2 0.380 vs OLS 0.374; "ties" understates);
+  (d) "They are not model inputs" — chains.length occurs exactly once, as the
+  chainOf presence guard; (e) "coin-flip band" — a label with the exact 0.4532
+  alongside it in both files; (f) "outside the exchanges" — the category
+  reading and the composite reading both give exactly the same 119 (median
+  0.2460); the only divergent reading is name-only (127, median 0.2227),
+  which is out of scope; (g) the lede's own-category summary — all three
+  premises still hold (methodology states the fallback, the legend defines *,
+  the lede states no multiple value). None overturned: no new evidence of a
+  different kind was found for any of them.
+- G22–G35: the 20 above-floor off-watchlist rows pass isRankable (re-check);
+  watchlist minimum TVL $51,272,081; 158/138/20; Sentora rank 1 TVL
+  $2,757,585,593; largest capital/TVL ratio under 0.5%; all three weekly-gas
+  tiers used; the detail-view intermediate within $1 of implied on all 198
+  rows (rank 1: $2,757,585,593 x 0.246 = $678,366,056 x 0.6175 =
+  $418,891,040); every live-table row is one of the 119 with positive mcap;
+  legend 122 of 198; dossier Dashboard block lists 3 files; no URLs in HTML
+  attributes/CSS/JS imports; package.json is only {"type":"module"}; "Node
+  22.18+" in README and kit; the kit invocation, main.ts header and README
+  all show the same run command.
+- G36 age on the 119 (procedure must be named): raw +0.00/-0.01/-0.03
+  (null->0/365/mean), log +0.03/-0.01 (null->0/365); "null->mean" for a
+  LOG-age variable has two defensible fillings — the mean of the log-ages
+  (-0.0316 -> -0.03, the value the earlier logs record) and the log of the
+  mean age over the 87 (-0.0359 -> -0.04). The dossier states neither number
+  (it states -0.04 on the 87 only), so this is a sensitivity note, not a
+  dossier claim: the third value of the 119 log triple depends on which
+  "mean" fills the nulls — exactly why the procedure must be named when the
+  number is quoted.
+- G37 "no token" census re-run (case-insensitive, full files): index.html 6
+  approved (+1 "Still no token" odds header, +1 "size, no token" label),
+  app.js 2, model.ts 9 + 1 "carries no token", README 4 + 1 "carries" + 1
+  "has no token" (the rule line itself) + 1 "size, no token", board.json 18,
+  0 banned forms anywhere.
+- G38 tokenization per band (sample A) reproduces: -0.063/158, -0.007/183,
+  -0.051/138, -0.062/162, +0.135/113, all near zero.
+
+Cross-checks: previous iterations' scripts re-run — iter56 399/399, iter55
+361/361, iter54 318/318, iter42 exit 0, iter36b reproduces (mean Spearman
+median 0.380 vs radar-2 0.380 vs OLS 0.374; OLS coefficients flip sign across
+folds: change_7d and chains). DOM check (check-iter57-dom.py): the Worth-row
+detail (Sentora: model table TVL $2,757,585,593 x 0.246 -> $678,366,056 x
+0.6175 -> $418,891,040, 7 farm steps, verdict "farm small ... eats a small
+position" — rank 1 is Farm small on $38 of gas, not Worth, which is correct
+per the model: odds 0.6175 >= 0.61 but gas $38 > $30); the expensive-gas and
+coin-flip Farm-small verdict texts render correctly; sort by TVL puts Sentora
+first and sort by name A–Z verifies; the no-match search shows the empty board
+state, the "No protocols match the current filters." note and "0 of 198
+protocols shown."; category filter 33 options, chain filter 116; odds table
+exact; Used-as census 13/28/5 (+ global row); stats 198/40/24/158/$50M;
+footer source line matches the snapshot; noble's detail still shows 6 steps
+and "Age: not listed"; 0 console errors.
+
+Verification: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out and the kit
+--input — both rebuilds byte-identical to each other and to the v1.54 out/
+(board md5 42bf7ac4…, data.js md5 73ab6189…, dossier md5 539b5d5a…, dossier
+648,186 B ≤ 1.5 MiB, text 38,192 B < 65,536, dashboard source 37,923 B <
+64 KB, 0 URLs in HTML attributes/CSS imports/JS, 0 console errors); re-shoot
+with shots.py — 1-board and 3-filtered byte-identical to remote; 2-detail
+landed 1px lower (pixel-identical after a 1px shift, 0 differing pixels — the
+known smooth-scroll offset), so the remote bytes were restored; all three
+screenshots now match the remote-verified bytes (sha256 1-board
+5a5bc90eac445012fcfb7bef14fbc8fc37138cf1cdb552d65fa0f32ef7db4e8c,
+2-detail 6375696aa3c74ba631cf8ad7fcb9fa4262f3c5cf231faba5b7178e0bc357c132,
+3-filtered 5dcb21f07d14bcff9ecabdbab9f0b84e31bd47e7fde89176ee7adcd9f12ee9be),
+1440×900, each ≤ 512 KiB — NO screenshot upload needed (no text changed).
+Final rebuild after restoring the screenshot bytes is byte-identical again.
+No formula change, no board change, no dossier change: this iteration is a
+confirmation, not a version. The no-gain streak is 3 of 3 — the playbook stop
+rule is reached, the loop stops, and the entry waits for the quota to recover
+for submit. Local commit (see below); text push via the GitHub connector
+(IMPROVEMENT_LOG.md only, the no-gain pattern of iterations 36, 41, 48, 55
+and 56); parent to verify remote HEAD and upload nothing.
+
 ## Iteration 56 — 2026-11-29: NO GAIN — second no-gain audit since the reset (twenty-ninth full audit)
 
 What happened: this iteration was the twenty-ninth independent confirmation
