@@ -64,7 +64,7 @@ Implied value is rounded to whole dollars, at least $1, and is a circulating-cap
 record is not proof it has none. Each row carries a farm plan that opens with a verdict
 (worth farming, farm small, or wait, from the launch odds and the gas the whole farm costs),
 then six steps derived from its category, first chain, TVL and age, with concrete costs and
-times — except a wait row, whose plan is a five-step monitoring plan instead, as described below. The verdict prices gas, so no Ethereum protocol earns the top verdict: a weekly action
+times — except a wait row, whose plan is a five-step monitoring plan instead, as described below. The verdict prices gas, so no protocol farmed on Ethereum earns the top verdict: a weekly action
 there costs about $6 (plus a $4 setup transaction, $8 for a $150 or larger position), and even the shortest farm runs about $34 of gas against a $50–$150
 position, while the same farm on a cheap chain costs $9–$18. That is the verdict working as
 designed — the chain is part of the farm's cost. The plan's other numbers are design choices,

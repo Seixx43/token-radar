@@ -1,3 +1,181 @@
+## Iteration 49 — 2026-11-29: v1.49 — "no Ethereum protocol earns it" is false for 33 protocols that list Ethereum (twenty-second full audit)
+
+What happened: this iteration was the twenty-second independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps first,
+check very carefully, submit only when it is perfect") — a re-audit from scratch
+with its own computations, two independent procedures wherever a number can be
+computed two ways (Node + high-precision Python for the Wilson intervals, the
+pooled z values and the Ethereum counts), a re-run of the earlier iterations' own
+audit scripts to cross-check their fixes, and the fresh angle the brief asked
+for: hunt for NEW flaw classes — self-serving definitions, misleading precision,
+wrong-baseline comparisons, and "no / never / always" claims refutable by one
+counterexample — rather than only repeating the same checks. audit-iter49.mjs
+runs 216 checks, 0 failures after the fix, and found 1 real text flaw. That
+resets the no-gain streak to 0 (iteration 48 found 0, iteration 49 found 1), so
+the no-gain count is 0 of 3 toward the playbook stop rule. Total improvements
+since v1.22: now 25 (v1.23–v1.49).
+
+The flaw — "no Ethereum protocol earns it" (dashboard) / "no Ethereum protocol
+earns the top verdict" (README). The gas model prices a farm from the protocol's
+FIRST chain (chains[0]): a weekly action costs $6 on Ethereum, so the cheapest
+possible Ethereum farm is 5 weekly actions × $6 + $4 setup = $34, above the $30
+gas line, and indeed no first-chain-Ethereum row earns Worth (57 rows, 0 Worth).
+But "Ethereum protocol" is never defined, and the dashboard never says "first
+chain" anywhere — the phrase appears only once in the README, in the
+plan-derivation sentence, not in the claim. A reader filtering the board for
+Ethereum protocols — the board's Chains column lists every chain a protocol is
+on — finds 98 rows listing Ethereum, of which 33 earn "Worth farming", including
+ranks 2–5 (steakhouse-financial, gauntlet, veda, usdd) and 29 more. Steakhouse
+Financial is the clearest counterexample: its chains are Base, Ethereum,
+Robinhood Chain, Arbitrum, Solana, Monad, Arc, Katana, Polygon, Unichain, Corn —
+it IS an Ethereum protocol by any ordinary reading, its farm runs on Base (its
+first chain), and it earns Worth. The claim is true only under the unstated
+first-chain reading and false under the natural any-chain reading, the same flaw
+class as v1.35 ("under six months" unpinned for 2 rows) and v1.44/v1.45
+(unqualified terms a reader counts differently). Fix (one phrase in each file):
+"no protocol farmed on Ethereum earns it" (dashboard/index.html) / "no protocol
+farmed on Ethereum earns the top verdict" (README.md) — the farm's chain is what
+the gas prices, and "farmed on" uses the dossier's own farm vocabulary ("the
+whole farm's gas", "the same farm on a cheap chain"). Verified two ways (Node
+and Python): first-chain Ethereum 57 rows / 0 Worth; any-chain Ethereum 98 rows
+/ 33 Worth; minimum first-chain-Ethereum gas $34, attained by exactly 30 rows
+(30-day hold, capital $50/$100). The neighbouring claims were checked and stand:
+"the shortest Ethereum farm runs about $34" (the farm's chain is Ethereum, and
+$34 is attained), "about $6 a weekly action on Ethereum, $1–$2 elsewhere"
+(weekly gas 57/29/112 rows), "the same farm on a cheap chain costs $9–$18"
+(min and max attained on the 87 thirty-day cheap-chain farms).
+
+The fresh-angle traces, investigated and set aside with reasons (no number is
+wrong in any of them, so no fix):
+- "No protocol name is ever special-cased" (model.ts header, README) and "it
+  does not use any name list" (dashboard): the code does contain name/word lists
+  (EXCHANGE_START 8 exchange names, WRAPPED_WORD 3 words, NOT_A_LAUNCH 6
+  category names, VERSIONED), and WRAPPED_WORD and VERSIONED are load-bearing
+  (they alone exclude 5 and 11 rows). But the sentence's own dash clause scopes
+  it to the scoring formula ("— the same formula scores every row"), the same
+  paragraph then discloses all four name-based eligibility rules, and the scoring
+  itself uses no name (one formula, category/age parameters only) — so no reader
+  is misled about the model's behaviour and no checkable number is wrong.
+  Iterations 39 and 46 adjudicated this standing, and iteration 48 set aside the
+  live-section loose word on the same principle (a loose word whose context
+  rescues it, not a false claim). The distinguishing test applied here: a flaw is
+  real when the literal reading produces a wrong checkable number or a wrong
+  reconstruction; the Ethereum claim fails that test and this one does not.
+- "The category median alone ties every variant on rank correlation": re-running
+  audit-iter36b.mjs reproduces mean Spearman median 0.380 vs radar-2 0.380 vs
+  OLS 0.374 (seeds 1/123; 0.386 vs 0.387 vs 0.328 on seeds 7/42) — the median
+  ties radar-2 exactly and BEATS OLS, so "ties" understates the median rather
+  than overclaiming. Not a flaw.
+- "The 7-day TVL change and the chain count ... are not model inputs": the
+  chain count is used nowhere (verified by grep); the 7-day change feeds only the
+  integrity flag, which never changes the ranking, and the flag is disclosed in
+  the next sentences — the operative claim ("neither moves the ranking") holds.
+  Loose wording, rescued by its own context. Not a flaw.
+- "Coin-flip band" for the 0.4532 band: a label only; the exact value is stated
+  alongside it everywhere it appears. Not a flaw.
+- Misleading precision: every stated number was checked against its exact value
+  and its uncertainty — odds are exact shares stated at 4 decimals on the
+  dashboard, the worth line 0.61 sits inside the exact interval (0.4532,
+  0.6175], the $30 gas line sits in a genuine gap (no row has gas 27–33; the
+  next value above is $34), "up to 1.5" bounds a true peak of 1.4750, Spearman
+  0.9980–0.9992 contains all six exact half-sample values, "79%" is 79.1%.
+  Nothing is stated with more precision than it has.
+- Wrong-baseline comparisons: the Bridge counterfactual re-verified (Bridge
+  median 0.5567 over its live protocols, 0.0884 with its dead tokens); the README
+  2-decimal odds reproduce the 0.7408% maximum implied deviation with 0 verdict
+  flips (the no-date odds are stated at 4 decimals, 0.2124, in the README — using
+  0.21 there would give 1.13%, which is why the check must use the stated
+  0.2124); "ten times its TVL" bounds a true maximum implied/TVL below 1.0
+  while the unclamped category median peaks at 400.2045, so the clamp is
+  load-bearing; the largest position is under 0.5% of its protocol's TVL.
+- "No / never / always" claims, each tested with a counterexample search: all
+  198 board rows are pre-token; the integrity flag never changes the ranking
+  (the rebuild ignores it and matches); the peer set is never empty (global 119,
+  every category row has ≥5 live by construction); no name ends in x.y.z; the
+  Top 10 is always by implied value; actionFor and weeklyActionFor use the same
+  category map branch for branch; the 20 above-floor non-watchlist rows pass
+  every checkable watchlist condition; the watchlist passes the version rule
+  (0 versioned) and its minimum TVL is $51,272,081, above the floor.
+
+What the full audit re-verified (audit-iter49.mjs, own reimplementation, no
+import of lib/model.ts): snapshot 758 protocols as of 2026-11-14, 40 watchlist,
+floor $50M, exactly 10 fields, no parentProtocol field; comparables 119 (live
+128); global median 0.245988 by sort-pick and by quickselect, rounding to
+0.2460; counterfactuals 0.2138 (128), 0.2046 (119+11 recorded-mcap exchanges),
+0.1857 (119+14 dead); all five odds bands with exact counts (160/108, 183/113,
+139/63, 163/34, 113/24); board rebuild matches out/board.json on all 198 rows
+(slug, implied, multiple, odds, source, rank), md5 972120dd…; reader arithmetic
+reproduces every implied value to the dollar from the displayed round-4
+multiple and odds; verdicts 107/73/18 and the stated verdict rule reproduces
+all 198; line sweeps by varying the threshold (worth 0.4532→20 flips,
+0.6175→0, 0.618→53, 0.61→0; gas 21→22, 22→0, 34→22, 30→0; wait 0.2124→0,
+0.2123→7, 0.4532→24, 0.30→0); tiers actually used (capital 162/31/5/0, hold
+49/31/118, weekly gas 57/29/112, setup $8 on exactly 5 rows); floor split
+138/20, asterisk 122, watchlist rebuild from checkable conditions 60 (all 40
+in it); version rule (11 exclusions alone, largest RocketSwap Anubis V2
+$350,253,227; CommunityV3 the only no-space marker; no x.y.z); EXCHANGE_START
+redundant (board identical without it), WRAPPED_WORD excludes 5 alone, all six
+NOT_A_LAUNCH categories load-bearing (Bridge +21, Canonical Bridge +15, Liquid
+Staking +24, Liquid Restaking +3, Restaked BTC +2, CEX +38; CEX holds 56
+protocols, 45 null-mcap); Wilson 95% intervals (0.1533, 0.2773) and (0.1471,
+0.2966) — the stated bounds 0.153–0.278 and 0.147–0.297 contain them — and the
+pooled z values (bottom-vs-bottom −0.0762 → 0.08; 3y+ vs coin-flip −4.5382 →
+−4.5; no-date vs coin-flip −3.9993 → −4.0); age correlation −0.04 on the 87
+listed comparables (log age), and on 119 +0.00/−0.01/−0.03 under raw age with
+null→0/365/mean (iteration 38's procedure — log age gives +0.03/−0.01/−0.03,
+which is why the procedure matters and why the dossier now names the 87
+sample); growth regression on 119 (R² 0.14 without, 0.15 with, t = −0.71) and
+on 87 (R² 0.09/0.09, beta −0.0033, t = −0.13); pooled correlations by
+demeaning both variables (growth +0.02, chains −0.03, age −0.05 under raw age);
+tokenization per band all near zero (max |r| 0.135); held-out in all three
+splits (all four odds ranges hold in all six halves, fitted odds between the
+half estimates, top 10 the same ten with at most one adjacent swap, Spearman
+inside 0.9980–0.9992 under two procedures, swing ≤1.5 under the n≥3 rule for
+both half-to-full and half-to-half definitions); categories (board 33 = 13
+zero-live + 15 thin + 5 fat; 53 snapshot categories; 34 hold live-token
+protocols; multiples table 46 = 33 board + 13 live no-board-row; 14 live
+no-board-row incl. CEX, 13 outside CEX, CEX 9 live; 6 with neither board row
+nor live); live 24 = top 24 of 119 by mcap, top 24 of 128 differs; peer union
+119; farm steps (Wait rows 6, farm rows 7, verdict first; re-check 2027-02-14
+on all 18; watch step states only a launch changes the call; Wait verdict
+gas-independent at $1 and $999); cheap-chain 30-day farms $9–$18 on 87 rows;
+integrity flags 7; Shift DeFi +4448.4747% the largest move, rank 66; Basis
+Trading median 0.6544 with exactly one live protocol above ratio 36; data.js
+summary fields (board 198, watchlist 40, early 158, live 24, global 0.246/119,
+integrity 7, multiples 46, launch_odds bands with integer-day max_days
+364/729/1094); dossier limits (text 38,107 B < 65,536; dashboard source
+37,838 B < 64 KB; no URL in HTML attributes, CSS imports or JS imports;
+screenshots 1440×900, each ≤512 KiB).
+
+Cross-checks of previous iterations' scripts (re-run this iteration): iter36b
+reproduces (median 0.380 vs radar-2 0.380 vs OLS 0.374, seeds 1/123); iter38
+111 checks, 1 flagged line — the lede note, deliberately recorded as a failure
+by that script and already adjudicated as a set-aside, not a dossier flaw;
+iter39, iter41, iter42, iter43, iter44, iter47, iter48 all pass clean;
+iter45 and iter46 each show 2 failures that are stale hardcoded size
+expectations from v1.45 (dossier text 37,594 B, dashboard 37,325 B — the
+sizes have grown with the v1.46–v1.49 fixes to 38,107 B and 37,838 B, still
+far under the caps), not dossier flaws. Note for the next audit: iteration 38's
+log numbers for the 119-sample age correlation use RAW age (null→0 gives
+0.0018, the same value iteration 30's script fails its own check with), while
+the dossier's stated −0.04 on the 87 uses LOG age — the procedure must be
+stated when the number is quoted. Also note: the audit script itself needed
+fixing four times before it could be trusted (90% z for a 95% Wilson interval,
+the wrong pair for the z = 0.08 check, the CEX-excluding grouping for the
+no-board-row counts, and 0.21 instead of the stated 0.2124 for the README
+no-date odds) — the lesson from iterations 30–48 holds: verify the verifier.
+
+Verification of the fix: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out
+(board md5 972120dd… both times, no formula change); re-shot with shots.py
+(0 console errors, all 1440×900, each ≤512 KiB); the re-shoot of 3-filtered.png
+differed from remote in only 9 pixels by 1/255 (antialiasing noise, not a
+1-pixel shift — shifting makes it 100,711 pixels different), so the remote byte
+was restored instead of uploading a noisy twin; 1-board.png and 2-detail.png
+were byte-identical to remote. Dossier 648,600 B (+10 B from the fix), text
+38,107 B, dashboard source 37,838 B. No screenshot needs uploading. Local
+commit (text only, screenshots byte-identical to remote): [commit to be filled
+by parent after push].
+
 ## Iteration 48 — 2026-11-29: no-gain audit — the per-row model values in data.js, data.js vs board.json, and the claims in vendor/makefun-board.ts (twenty-first full audit)
 
 What happened, and why there is no v1.49: this iteration was the twenty-first
