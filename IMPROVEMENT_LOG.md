@@ -1,3 +1,198 @@
+## Iteration 53 — 2026-11-29: v1.53 — the README's own run command does not write where the README says it writes (twenty-sixth full audit)
+
+What happened: this iteration was the twenty-sixth independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angle the brief asked for: continue
+the new flaw class from iterations 49–52 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions; rules the dossier states and then violates
+itself) with new counterexamples — above all a re-examination of settled
+set-aside adjudications for wrong factual premises, as iterations 51 and 52 did.
+audit-iter53.mjs runs 290 checks, 0 failures after the fix, and found 1 real
+flaw, in the README's Run-it block. That resets the no-gain streak to 0
+(iteration 48 found 0, iterations 49–53 found 1 each), so the no-gain count is
+0 of 3 toward the playbook stop rule. Total improvements since v1.22: now 29
+(v1.23–v1.53).
+
+The flaw — the README's primary run command writes to /output, not out/.
+The README's Run-it block says:
+```
+mkdir -p out
+node main.ts --input <path to snapshot.json or its directory>
+# or: MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
+```
+and the sentences right after it say "This writes `out/board.json` (198 rows),
+`out/data.js`, `out/dashboard/`, `out/screenshots/` and `out/dossier.json`"
+and "Open `out/dashboard/index.html` in a browser". But main.ts defaults to
+`/output` without the variable (main.ts:44: `arg('output',
+process.env.MAKEFUN_OUTPUT_DIR ?? '/output')`), so following the primary
+command exactly writes `/output/board.json` — `out/` stays empty and
+`out/dashboard/index.html` does not exist. The correct invocation is shown
+two places the README contradicts: main.ts's own header comment (lines 14–15,
+"`mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input
+../input/snapshot.json`") and the kit's RULES.txt ("Run it with `mkdir -p out
+&& MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json`").
+The "# or:" line in the README shows the correct form, but it is presented as
+an alternative, not a correction, and nothing marks the primary command as
+incomplete — a reader following the first command gets a concrete wrong
+outcome, not a loose word. Same species as v1.40 (a README-only wrong
+statement) and v1.43/v1.46/v1.47 (text stating something a reader cannot
+reproduce). Fix (one line, README.md only): the primary command now reads
+`MAKEFUN_OUTPUT_DIR=out node main.ts --input <path to snapshot.json or its
+directory>`, so both commands shown write to `out/` and every sentence after
+the block is true for both. Verified end to end, not just by reading: a clean
+scratch copy of the repo run with exactly the fixed commands produces
+`out/board.json` (198 rows, 107/73/18), `out/data.js`, `out/dashboard/`,
+`out/screenshots/` and `out/dossier.json`. The old command was never run this
+way on this machine (`/output` does not exist here), so no stray output was
+left behind. No formula change, no board change (md5 still 42bf7ac4…), no
+dossier change (text 38,136 B, dossier 648,129 B), no screenshot change.
+
+What the full audit re-verified (audit-iter53.mjs, 290 checks, all from the
+snapshot with its own reimplementation): the settled core — snapshot shape
+(758 protocols, floor $50M, watchlist 40, 10 fields, no parentProtocol);
+comparables 119 / live 128 / dead 16 (14 + 2) / null-mcap token-recording 272 /
+pre-token 342 / mcap-recorded 144; global median 0.245988 (two procedures)
+and all five counterfactuals (128 → 0.2138, 119+11 → 0.2046, 119+14 →
+0.1857, 119+16 → 0.1725, 144 → 0.1689); fat medians and the 8 fat / 25 thin /
+13 zero-live split; all five odds bands with counts; the board rebuild
+(slugs = watchlist + rankable, 198 rows, implied/verdict/reader arithmetic on
+all rows, verdicts 107/73/18); all three line sweeps (worth 0.4532/0.6175/
+0.618, gas 21/22/34, wait 0.2123/0.2124/0.4532); capital/hold/weekly-gas
+tiers (162/31/5/0, 49/31/118, 57/29/112); floor split 138/20; the watchlist
+rebuild (60 under both the dossier rule and the house gecko+symbol rule, same
+20 off-list) and all 40 watchlist slugs pre-token and rankable; the version
+rule (11 alone, RocketSwap Anubis V2 $350,253,227, CommunityV3 the only
+no-space marker, rank 88); the hardcoded lists (EXCHANGE_START redundant,
+WRAPPED_WORD alone 5, NOT_A_LAUNCH load-bearing per category); Wilson
+intervals and pooled z (−4.5 / −4.0) with the exact bounds inside the stated
+ranges; age correlation −0.04 on the 87 with a listing date (log age) and the
+119 variants (raw +0.00/−0.01/−0.03, log +0.03/−0.01/−0.03); growth
+regression on 119 (R² 0.14/0.15, t = −0.71) and on 87 (R² 0.09/0.09, beta
+−0.0033, t = −0.13); pooled demeaned +0.02 growth / −0.03 chains / −0.05 age;
+tokenization per band (sample A); held-out in all three splits (half odds in
+range, fitted odds between halves, top 10 same ten with at most one adjacent
+swap, Spearman in 0.9980–0.9992 under two procedures, swing ≤ 1.5 under both
+definitions); multiples table (46 rows, every multiple/live_n recomputed);
+live table (24 largest of the 119); peer union 119 and peer median = stated
+multiple on all 198 rows; Wait rows (18, verdict + 5 steps, re-check
+2027-02-14, gas-independent, launch-announcement step); integrity flags (7,
+Shift DeFi rank 66, +4448.4747%); data.js == board.json; dossier limits and
+the gate call; README-vs-dashboard agreement; the $1 base × odds rounding
+(26 rows off by at most $1, disclosed); and the v1.52 wording-rule regression
+(no "with/have/has no token" anywhere in dossier text, model.ts, or rendered
+board text).
+
+Fresh checks new in this iteration (Part C), all passing after the fix:
+- C1 (the flaw above): the README commands, the main.ts default, the header
+  comment, the exit-code census (exactly three exit(1) and one exit(2); the
+  README's exit-1 claim names the two exit(1) cases it covers — gate failure
+  and fewer than 3 screenshots — and both exit 1; the exit(2) missing-snapshot
+  case and the third exit(1) bad-image-name case are simply not covered by the
+  claim, which states no exhaustiveness, so they are not flaws).
+- C2 ("outside the exchanges", set-aside re-examined): the live section's
+  "all 119 live-token protocols outside the exchanges" was tested against
+  every reading the dossier grounds. Category-only gives 119 (median 0.2460);
+  the composite reading (non-CEX AND name-not-exchange-start) also gives
+  exactly the same 119 (median 0.2460), because no live-token non-CEX
+  protocol is exchange-named. The only divergent reading is name-only
+  (EXCHANGE_START alone, ignoring the category rule): 127 protocols, median
+  0.2227, and its top 24 would include 5 CEX names. That reading is out of
+  scope — the name rule is a board-rankability rule, never stated for the
+  comparables, and the methodology defines the 119 precisely as "outside the
+  CEX category" in the section the live sentence defers to ("The multiples
+  above…"); the liveRows comment disambiguates itself the same way ("the
+  same non-CEX set"). The iter50–52 set-aside stands, now with the numbers
+  that prove it (119 under both reasonable readings; 127 only under the
+  out-of-scope one). No change made.
+- C3 censuses: 0 null-category protocols, 0 board rows with a null category,
+  no "(no category)" multiples row, 0 empty chain lists anywhere — the
+  '(no category)' / 'its main chain' / 'no chain listed' fallback paths are
+  unexercised on this snapshot.
+- C4 clamped flags: every multiples-table `clamped` flag matches a
+  recomputation from the raw medians — all false on this snapshot; no fat raw
+  median lies outside [0.03, 1.0] (closest: Liquid Staking 0.0406, Canonical
+  Bridge 0.7464); the global raw 0.245988 is inside the band. No row renders
+  "(clamped)".
+- C5 verdict sentences: every farm_steps[0] on all 198 rows was parsed and
+  its numbers recomputed — odds, implied value (usdShort, so Sentora's $419M
+  in the verdict against the board's $418.9M are both correct roundings of
+  $418,891,040), total gas, hold, capital, and the odds band on Wait rows —
+  all match, including each step's Cost/Time suffix (farm: gas + hold; Wait:
+  "nothing to spend — no farm is running", re-check 2027-02-14).
+- C6 farm steps: every embedded number on all 180 farm rows recomputes —
+  action cost (capital + $8/$4 setup), weekly gas + total gas + hold, hold +
+  weeks, and the constant Cost/Time suffixes — and every Wait row's five
+  monitoring steps carry their stated contents (watch, three triggers,
+  2027-02-14 reminder, already-held position, log) with matching suffixes.
+  Every farm action names its first chain except predict-fun, the known
+  cosmetic (both its chains price $2/week, gas $14 under every reading).
+- C7 integrity flags: all 7 flag sentences state the recomputed direction
+  and rounded 7-day move (rose/jumped, fell/collapsed).
+- C8 "coin flip": exactly 24 rows, all Farm small in the 2–3-years band.
+- C9 the v1.52 rule in rendered text: "has no token", "have no token" and
+  "with no token" occur 0 times in board.json and 0 times in data.js.
+- C10 generic-fallback census: exactly 20 farm rows use the generic weekly
+  fallback and the same 20 use the generic action fallback (the iter40/41
+  figure, re-counted). The weeklyActionFor comment's "not a generic list" is
+  imprecise for those 20 — but it is a design rationale in a code comment,
+  not a reader-facing number (the README's "derived from" is true: the
+  fallback is the map's default), so it is set aside, not a flaw.
+- C11 the categoryMultiples comment's "global median over all live-token
+  protocols" is qualified in the same comment by the next sentence
+  ("Live-token here means the snapshot records a token with a positive market
+  cap; exchanges are left out"), which pins the set to the 119.
+- C12 liveRows' pre-filter is broader than the comparables (402 = 119 live +
+  269 null-mcap + 14 dead; 3 of the 272 null-mcap protocols are CEX) but
+  yields the same top 24 as the 119 — the comment's "the same non-CEX set"
+  describes the result, which is exact.
+- C13 the lede's own-category summary: the methodology states the global
+  fallback the lede elides, and the board marks global rows * with a legend —
+  a summary, not a false claim (the lede states no multiple value).
+- Two candidate checks from the brief were already settled before this audit
+  started: all 40 watchlist slugs passing isRankable was verified by
+  iteration 52's own script (A10, re-run here: 245/245), and the README's
+  exit-1 claim is exactly true for the two cases it names (C1e/C1f above).
+
+Cross-checks: previous iterations' scripts re-run — iter36b reproduces
+(median 0.380 vs radar-2 0.380 vs OLS 0.374, OLS coefficients flip sign);
+iter42 307/307, iter43 217/217, iter44 237/237, iter52 245/245, iter53
+290/290. The failures in the older scripts are all stale pins or
+demonstration checks for flaws since fixed, not regressions: iter45 289/291
+and iter46 363/366 fail only on the dossier-text/dashboard-size pins
+(37,594 B / 37,325 B, before the v1.47–v1.51 text changes; substance — text
+< 65,536, source < 64 KB — still holds); iter46's third failure is its check
+that the pre-v1.49 sentence "no Ethereum protocol earns the top verdict"
+appears in both files (v1.49 removed it); iter47 245/246 fails only on B16,
+whose verdict-text parser expects the pre-v1.52 "with no token" wording
+(this audit's C5 parses the new wording on all 198 rows); iter48 fails only
+on four stale pins (board md5 972120dd…, dossier text 38,097 B, dossier
+total 648,590 B, header "Files: 3 (37828 bytes)" — all superseded by v1.51's
+lede change and screenshot re-shoot and v1.52's board change); iter49 215/216
+and iter51 225/226 fail only on the board-md5 pin 972120dd…; iter50 205/209
+fails on that pin, the pre-v1.51 dossier-text pin 38,107 B, and B15/B16,
+which check that the pre-v1.50 app.js comments are present in the dossier
+text (v1.50 removed them). The audit script itself needed 2 fixes before any
+conclusion (C11's text check had to strip JSDoc line-leading `*` markers;
+C12a's decomposition was 405, the true split is 402 = 119 + 269 + 14, with 3
+of the 272 null-mcap protocols in CEX).
+
+Verification: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out — both rebuilds
+byte-identical to each other and to the pre-existing out/ (board md5
+42bf7ac4…, dossier md5 08fdf1be…, dossier 648,129 B ≤ 1.5 MiB, text 38,136 B
+< 65,536, dashboard source 37,867 B < 64 KB, 0 URLs in HTML attributes/CSS
+imports/JS, 0 console errors); re-shoot with shots.py — all three screenshots
+1440×900, each ≤ 512 KiB, byte-identical to remote (sha256 1-board
+5a5bc90eac445012fcfb7bef14fbc8fc37138cf1cdb552d65fa0f32ef7db4e8c,
+2-detail 6375696aa3c74ba631cf8ad7fcb9fa4262f3c5cf231faba5b7178e0bc357c132,
+3-filtered 5dcb21f07d14bcff9ecabdbab9f0b84e31bd47e7fde89176ee7adcd9f12ee9be)
+— NO screenshot upload needed. The README fix changes no dashboard file, so
+no screenshot could have changed. Local commit (see below); text push via the
+GitHub connector; parent to verify remote HEAD and upload nothing.
+
 ## Iteration 52 — 2026-11-29: v1.52 — the dossier asserts protocols "have no token" while its own rule forbids it (twenty-fifth full audit)
 
 What happened: this iteration was the twenty-fifth independent confirmation

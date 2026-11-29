@@ -13,7 +13,7 @@ filter and open per protocol.
 
 ```sh
 mkdir -p out
-node main.ts --input <path to snapshot.json or its directory>
+MAKEFUN_OUTPUT_DIR=out node main.ts --input <path to snapshot.json or its directory>
 # or: MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 ```
 
