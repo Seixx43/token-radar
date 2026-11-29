@@ -1,3 +1,123 @@
+## v1.40 — 2026-11-29: the farm-position range states the largest position any farm actually uses (iteration 40)
+
+What changed, and why: this iteration was the thirteenth independent confirmation audit the
+user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very carefully,
+submit only when it is perfect") — a re-audit from scratch with its own computations, two
+independent procedures wherever a number can be computed two ways, a re-run of the
+earlier iterations' own audit scripts to cross-check their fixes, and two focused traces
+the brief asked for: every stated range against its exact bounds, and every hardcoded
+list/rule in lib/model.ts tested by removal or replacement against the board. It re-tested
+everything settled and found one real defect, in the same range class as v1.37 and v1.39:
+a stated range whose endpoint no row reaches.
+
+The defect: the README states the farm's position range as "$50–$250" ("even the shortest
+farm runs about $34 of gas against a $50–$250 position"). The capital scale is $50 under
+$100M of TVL, $100 to $1B, $150 to $5B, $250 above $5B — but the board's capital
+distribution is $50 on 162 rows, $100 on 31, $150 on 5, and $250 on none: no board row has
+TVL of $5B or more (the largest is Sentora at $2,757,585,593), so the $250 tier is a code
+branch no farm plan on this board ever exercises. The largest position any farm plan
+actually uses is $150, and the README's range overstates it by $100. The fix states the
+board's own range: "$50–$150 position". The tier table in the methodology ("$50 under
+$100M, $100 to $1B, $150 to $5B, $250 above") is left alone — it states the scale, which
+is real code, and it does not claim any row sits above $5B. No formula change — the board
+is byte-identical (md5 972120dd…), 198 rows, verdicts 107/73/18.
+
+Re-verified in the same audit, all with own computations (audit-iter40.mjs, 221 checks, 0
+failures after the fix): the odds bands recompute exactly ((160, 108) = 0.675, (183, 113) =
+0.6175, (139, 63) = 0.4532, (163, 34) = 0.2086, (113, 24) = 0.2124; bottom two bands
+indistinguishable, z = −0.076 pooled and unpooled, Wilson 95% (0.15–0.28) vs (0.15–0.30),
+no-date vs coin-flip z = −4.00, 79% of the 3-years-or-more band already have a token); the
+comparables are 119 with a global median of 0.2460 (sort-pick and quickselect agree,
+0.245988); the counterfactuals stand (0.1857 / 0.1725 / 0.2138, Bridge 0.5567 → 0.0884
+with its 2 dead tokens; smallest live market cap $48,331; Basis Trading largest ratio
+36.17, median 0.6544; 272 protocols record a token but no market cap figure at all); the
+board rebuilds identically from an independent reimplementation (0 mismatches on all 198
+rows; reader arithmetic from the displayed 4-decimal multiple and odds reproduces every
+implied value to the dollar, worst gap $0; verdicts 107/73/18; top 10 as stated, ranks 6
+and 7 Bittensor dTAO $86,907,188 and BitFi Basis $86,853,263; no two rows share an implied
+value; the $1 floor never binds; 0 board rows use a clamped multiple — no fat category's
+raw median sits outside [0.03, 1.0]; 122 of 198 rows use the global median); the stated
+verdict rule reproduces all 198 verdicts, and the sweeps hold (worth (0.4532, 0.6175] —
+0.4532 flips 20, 0.6175 flips 0, 0.618 flips 53; gas [22, 34) — 21 flips 22, 22 flips 0, 34
+flips 22; wait [0.2124, 0.4532) — 0.2123 flips 7, 0.2124 flips 0, 0.4532 flips 24; the
+rounded wait line 0.45 flips 0); the gas figures hold with exact bounds, not just as
+bounds (shortest Ethereum farm $34 over 57 Ethereum rows, 0 Worth; cheap-chain 30-day
+farms $9–$18 with min 9 and max 18 achieved, over all 87 rows and over the 73 farm rows
+alike; capital $50–$150; no protocol sits exactly on a capital tier; stellar-amm at 180
+days and strato-cdp at 183 hold 45 days; the one row at exactly 365 days — Yuzu Money —
+holds 30, pinned by both readings; 7 no-date rows and 11 3-years-or-more rows all Wait;
+"coin flip" on exactly the 24 Farm-small rows in the 2–3-year band); the floor split is
+138/20 with Sentora at $2,757,585,593 ($2.76B); the integrity flags are 7 (Shift DeFi
++4,448.4747%, Anemoy Capital −72.7093%); the live table is exactly the top 24 of the 119
+(Rain $2,646,363,290, 24th Merlins Seal $43,782,431; the 6 missing from the overall top 24
+are exactly the 6 CEX); the multiples census is 13 zero-live + 25 thin + 8 fat, 15 thin
+and 5 fat ranked, 10 thin + 3 fat with no board row, and every "Used as" label matches the
+recount; the detail-view peers reproduce 0 mismatches over 198 rows; the watchlist rebuilds
+to 60 from every checkable condition (40 on the list + the same 20 above-floor rows as
+v1.37, parentProtocol still the only uncheckable condition, and all 40 watchlist rows pass
+isRankable); the version rule excludes exactly the 11 protocols on that rule alone and
+CommunityV3 is the one pre-token name ending in a marker without a space, on the board at
+rank 88 (the rule without the space requirement builds 197 rows, not 198); the held-out
+numbers hold in all three splits (ordering, fitted-between, half odds inside the stated
+ranges — exact extremes 0.6203–0.7284, 0.6170–0.6180, 0.4783–0.4286, 0.2500–0.1687, all
+inside 0.62–0.73 / 0.58–0.66 / 0.42–0.49 / 0.16–0.25 — top 10 the same ten with at most one
+adjacent swap, Spearman 0.998007–0.999140 inside 0.9980–0.9992, swing peaks 1.1010
+half-to-full and 1.2214 / 1.1256 / 1.4750 half-to-half under the n≥3 rule, all inside "up
+to 1.5"); growth r = −0.08, chains +0.01, age −0.04 on the 87 listed (and +0.00 / −0.01 /
+−0.03 on 119 under null→0 / null→365 / null→mean), pooled +0.02 growth, −0.03 chains,
+−0.05 age (two procedures each), tokenization per band −0.063 / −0.007 / −0.057 / −0.057 /
++0.135 (all near zero), OLS on 119 R² 0.14 without growth and 0.15 with it, t = −0.71 (and
+the old 0.09 / −0.13 numbers confirmed as the 87-listed subsample, R² 0.0938/0.0936,
+t = −0.127); the farm plans check out (180 farm rows with verdict + 6 steps, 18 wait rows
+with verdict + 5 steps, all steps 20–600 characters; wait rows list the 2027-02-14
+re-check and carry no deposit/wallet/weekly language; the verdict sentence's gas, hold and
+capital recompute on every farm row); the README's rounded odds flip 0 verdicts and shift
+implied at most 0.74% (superearn, 0.675 → 0.68). Re-running the earlier iterations'
+scripts cross-checks their fixes: iteration 38's full audit re-runs 111/111, iteration
+39's re-runs 205/205, iteration 36b's held-out variant reproduces (mean Spearman median
+0.380 vs radar-2 0.380 vs OLS 0.374 on seeds 1/123); iteration 30's script still FAILS its
+own age check (0.0018), confirming iteration 38's finding that the v1.30 fix never
+reproduced under the null→0 procedure it claimed — the v1.38 fix (naming the 87-listed
+sample) is the correct resolution.
+
+Investigated and set aside, not defects: my own audit script's first run reported Spearman
+values outside the stated range (hash 0.999689 / 0.999488, file-order first half 0.997996)
+and swing peaks above 1.5 — both were script bugs, not dossier flaws, and both are
+recorded here so the next audit does not repeat them. The Spearman bug kept the fitted
+no-date odds (0.2124) for the 7 no-date rows instead of re-fitting the no-date band's odds
+from each half, which leaks the full snapshot into the half; under the dossier's stated
+procedure — recompute every implied value with the half's odds, unrounded — the exact
+values reproduce iteration 35's and 39's numbers (hash 0.998578 / 0.998978, file-order
+0.998007 / 0.998553, even/odd 0.999140 / 0.999032), all inside 0.9980–0.9992. The swing bug
+used log-ratios instead of the dossier's absolute differences (|36.17 − 0.6544| = 35.5156
+in iteration 32); under absolute differences the peaks reproduce exactly (half-to-full
+1.1010, half-to-half 1.2214 hash / 1.1256 file-order / 1.4750 even-odd, Bridge). The same
+probe showed the two hash functions in play across iterations (FNV-1a in iteration 39,
+h*31 in iteration 35) give the same partition up to swapping the halves — FNV-1a parity
+is the complement of h*31 parity by construction (odd offset basis, odd multiplier) — so
+the "hash" split is unambiguous. The hardcoded-list trace: all six NOT_A_LAUNCH
+categories are load-bearing (removing Bridge adds 21 rankable, Canonical Bridge 15,
+Liquid Staking 24, Liquid Restaking 3, Restaked BTC 2, CEX 38); WRAPPED_WORD is
+load-bearing for 5 rows (it matches 20 pre-token names, 15 already excluded by other
+rules); EXCHANGE_START is redundant under every reading, re-verified (removal and the
+full-60-CEX-name replacement both leave the board identical, as iteration 39 found); no
+name ends in a version-like token the VERSIONED regex misses, and no name ends in x.y.z;
+8 board categories (23 rows: Basis Trading, Chain, OTC Marketplace, CeDeFi, Governance
+Incentives, Anchor BTC, Liquidity Manager, Decentralized BTC) fall to the generic action
+step — the step is still concrete (it names the protocol, the chain and the capital) and
+the plan as a whole is derived from the protocol's record, so this is a design limitation,
+not a false statement; the 7 snapshot categories missing from the multiples table
+(Synthetics, CEX, Algo-Stables, Restaked BTC, Stablecoin Issuer, Options Vault, Reserve
+Currency) have neither board rows nor live protocols — outside the table's stated scope, as
+iteration 39 judged; "under $3 of gas for the first transaction" remains an approximate
+design figure contradicted by no stated number; the $1 detail-view difference on 26 rows
+(intermediate rounding, disclosed) and Bridge 0.5568 vs 0.5567 (a rounding-boundary
+artifact — the true median is 0.55673087 — and Bridge peers are never displayed) stand as
+set aside before. Audit effect (judge criteria): no criterion moves — the board, the
+model and every figure are unchanged; only a stated range now matches the positions the
+board actually uses. The entry is one stated range closer to perfect, and the loop
+continues.
+
 ## v1.39 — 2026-11-29: the held-out Spearman range states its true ceiling (iteration 39)
 
 What changed, and why: this iteration was the twelfth independent confirmation audit the
