@@ -1,3 +1,210 @@
+## Iteration 54 — 2026-11-29: v1.54 — "tested three ways on the token-bearing protocols" names a set none of the three tests ran on (twenty-seventh full audit)
+
+What happened: this iteration was the twenty-seventh independent confirmation
+audit under the user's 2026-11-29 ~06:16 WIB instruction ("fix all the gaps
+first, check very carefully, submit only when it is perfect") — a re-audit from
+scratch with its own computations, two independent procedures wherever a number
+can be computed two ways, a re-run of the earlier iterations' own audit scripts
+to cross-check their fixes, and the fresh angle the brief asked for: continue
+the new flaw class from iterations 49–53 (terms whose literal reading a reader
+checks as wrong; "no / never / always" claims; misleading precision; wrong
+baselines; self-serving definitions; rules the dossier states and then violates
+itself; commands that do not produce what they claim) with new counterexamples —
+above all a re-examination of settled set-aside adjudications for wrong factual
+premises, as iterations 51, 52 and 53 did. audit-iter54.mjs runs 318 checks, 0
+failures after the fix, and found 1 real flaw, in the methodology's "tested
+three ways" sentence. That resets the no-gain streak to 0 (iteration 48 found
+0, iterations 49–54 found 1 each), so the no-gain count is 0 of 3 toward the
+playbook stop rule. Total improvements since v1.22: now 30 (v1.23–v1.54).
+Unusually for this loop, the audit script needed 0 fixes before its first run:
+it ran 316 pass / 2 fail on the first run, and both failures were the flaw
+itself (D1h/D1i), not script bugs.
+
+The flaw — "tested three ways on the token-bearing protocols" names a set none
+of the three tests ran on. The methodology sentence says: "The 7-day TVL change
+and the chain count are shown on the board as facts, but they are not model
+inputs: tested three ways on the token-bearing protocols, neither moves the
+ranking — a fitted log-linear regression (...), within-category correlations
+(...), and growth against tokenization within every age band (all near zero)."
+It names ONE set — "the token-bearing protocols" — as the sample for all three
+tests. But per the dossier's own vocabulary (v1.51: "pre-token" is "record
+carries no token", so "token-bearing" is "record carries a token"), that set is
+416 protocols — and NONE of the three tests can be reproduced on it:
+- Test 1 (the OLS regression, R² 0.14/0.15, t = −0.71) and test 2 (the pooled
+  within-category correlations, +0.02 for growth and −0.03 for the chain count)
+  run on the 119 live-token comparables. On the named 416, log(mcap) is
+  undefined for 272 rows (no recorded market cap) and log(mcap/TVL) for 288
+  (272 null + 16 dead at zero or less), so neither test can even be set up —
+  and on the computable subset (the 128 positive-mcap protocols) the numbers
+  come out DIFFERENT: R² 0.1939/0.2104 (stated 0.14/0.15), growth t = −1.62
+  (stated −0.71); pooled growth −0.1140 (stated +0.02), chains −0.0088 (stated
+  −0.03). Verified two ways (Node OLS/pooled and Python statistics/pooled,
+  agreeing to 4 decimals).
+- Test 3 (growth against tokenization within every age band) runs on ALL
+  protocols in each age band with a reported 7-day change (sample A, 754
+  protocols: 158/183/138/162/113 per band). On the named 416, hasToken is
+  constant 1 in every band, so the point-biserial correlation is NaN in all
+  five bands — the stated numbers (−0.063/−0.007/−0.051/−0.062/+0.135) cannot
+  be reproduced at all.
+The numbers are right — on the ACTUAL samples (119, 119, 754). The flaw is the
+NAME, exactly as v1.51: the sentence attributes the tests to a set the tests
+were not run on, and a reader following the sentence cannot reproduce any of
+the three. It passes the iteration-49 distinguishing test (a wrong
+reconstruction: NaN where the dossier states numbers, and −1.62/−0.11 where it
+states −0.71/+0.02).
+
+This overturns the iter42/51/53 adjudications with new evidence, the same
+pattern as v1.51 and v1.52. Iteration 42 investigated ONLY test 3's sample
+("the test's sample is reconstructible from the stated age bands... sample A
+reproduces the stated numbers exactly, and sample D is undefined, as it must
+be") and never ran any test on the named set, never examined tests 1–2's
+samples at all; iteration 51 kept it on the same "numbers reproduce under
+sample A" reasoning, and iteration 53's B3a checked only that test 3's numbers
+are near zero under sample A. And the v1.51 vocabulary ruling postdates
+iteration 42: before it, "token-bearing" was a loose name with no settled
+meaning, so the adjudication's premise — that it was a harmless shorthand —
+could stand; after it, the term has a definite dossier meaning (416), and the
+named set is checkably wrong. "Numbers reproduce under sample A" was never the
+right test for a set-name claim: sample A is the answer to "do the numbers
+reproduce?", not to "is the named set the set the tests ran on?" — and on the
+second question the answer is no for all three tests.
+
+Fix (one sentence, dashboard/index.html only): "tested three ways on the
+token-bearing protocols, neither moves the ranking — ..." → "Tested three ways
+— the first two on the 119 live-token protocols, the third within every age
+band — neither moves the ranking: ...". The first two tests are now pinned to
+the 119 (all 119 report a 7-day change, so "on the 119" is exact), and the
+third to the age bands, whose populations the odds table defines (iteration
+42's valid point, preserved — the band counts 160/183/139/163/113 are the
+populations, and the claim "all near zero" holds under either null-change
+handling). The three stated numbers are untouched. "token-bearing" now occurs
+0 times anywhere in the entry (dashboard, README, model.ts) — the last
+occurrence is gone. No formula change, no board change (md5 still 42bf7ac4…),
+no dossier-number change: dossier text 38,136 → 38,192 B (+56, the sentence
+grew), dashboard source 37,867 → 37,923 B, dossier total 648,129 → 648,186 B,
+dossier md5 08fdf1be… → 539b5d5a….
+
+What the full audit re-verified (audit-iter54.mjs, 318 checks, own
+reimplementation): the settled core — snapshot shape (758 protocols, floor
+$50M, watchlist 40, 10 fields, no parentProtocol); comparables 119 / live 128
+/ dead 16 (14 + 2, Multichain among them, autofinance −1) / null-mcap
+token-recording 272 / pre-token 342 / mcap-recorded 144; global median
+0.245988 (two procedures) and all five counterfactuals (128 → 0.2138, 119+11
+→ 0.2046, 119+14 → 0.1857, 119+16 → 0.1725, 144 → 0.1689); fat medians and
+the 8 fat / 25 thin / 13 zero-live split; all five odds bands with counts; the
+board rebuild (slugs = watchlist + rankable, 198 rows, implied/verdict/reader
+arithmetic on all rows, verdicts 107/73/18); all three line sweeps (worth
+0.4532/0.6175/0.618, gas 21/22/34, wait 0.2123/0.2124/0.4532); capital/hold/
+weekly-gas tiers (162/31/5/0, 49/31/118, 57/29/112); floor split 138/20; the
+watchlist rebuild (60 under both the dossier rule and the house gecko+symbol
+rule, same 20 off-list) and all 40 watchlist slugs pre-token and rankable; the
+version rule (11 alone, RocketSwap Anubis V2 $350,253,227, CommunityV3 the
+only no-space marker, rank 88); the hardcoded lists (EXCHANGE_START redundant,
+WRAPPED_WORD alone 5, NOT_A_LAUNCH load-bearing per category); Wilson
+intervals and pooled z (−4.5 / −4.0) with the exact bounds inside the stated
+ranges; age correlation −0.04 on the 87 with a listing date (log age) and the
+119 variants (raw +0.00/−0.01/−0.03, log +0.03/−0.01/−0.03); growth
+regression on 119 (R² 0.14/0.15, t = −0.71) and on 87 (R² 0.09/0.09, beta
+−0.0033, t = −0.13); pooled demeaned +0.02 growth / −0.03 chains / −0.05 age;
+tokenization per band (sample A); held-out in all three splits (half odds in
+range, fitted odds between halves, top 10 same ten with at most one adjacent
+swap, Spearman in 0.9980–0.9992 under two procedures, swing ≤ 1.5 under both
+definitions); multiples table (46 rows, every multiple/live_n recomputed);
+live table (24 largest of the 119); peer union 119 and peer median = stated
+multiple on all 198 rows; Wait rows (18, verdict + 5 steps, re-check
+2027-02-14, gas-independent, launch-announcement step); integrity flags (7,
+Shift DeFi rank 66, +4448.4747%); data.js == board.json; dossier limits and
+the gate call; README-vs-dashboard agreement; the $1 base × odds rounding
+(26 rows off by at most $1, disclosed); the v1.52 wording-rule regression
+(no "with/have/has no token" anywhere in dossier text, model.ts, or rendered
+board text); the v1.53 README run-command regression (both commands set
+MAKEFUN_OUTPUT_DIR=out; main.ts defaults to /output; exactly three exit(1)
+and one exit(2)).
+
+Fresh checks new in this iteration (Part D), all passing after the fix:
+- D1 (the flaw above): the named set is 416; log(mcap) undefined on 272 of
+  them, log(mcap/TVL) on 288; tokenization NaN in all five bands on the named
+  set; the computable 128 gives R² 0.19/0.21, t = −1.62 and pooled −0.11/−0.01;
+  the actual 119 gives the stated numbers; the fixed sentence names the actual
+  samples; "token-bearing" is 0× everywhere.
+- D2 (rules stated, then violated — the sweep): the "Still no token" odds-table
+  header is a label for a count the methodology defines as protocols that
+  "still record no token" (the rule bans the assertion "has no token", which is
+  absent — B1); "no token" as a condition name in the watchlist sentence
+  abbreviates the same defined phrase; "above $30 of gas the verdict drops a
+  tier" holds for the rows it is about (odds ≥ 0.61: gas ≤ 30 earns Worth, gas
+  > 30 earns Farm small); "Values are rounded to whole dollars" — every board
+  implied value is a whole-dollar integer and the README pins the sentence to
+  implied value; "a launch announcement is the only event that changes this
+  call" against the three re-run triggers — the distinction holds under the
+  model (a Wait verdict is gas-independent at $1/$22/$30/$34/$58/$999, and
+  another protocol launching in the same band can only LOWER that band's odds,
+  (k−1)/n staying below the 0.30 line, so only the row's own token
+  announcement ends its pre-token call — "changes the call" is the verdict,
+  "re-run the call" is recomputing it); "The model's constants: only the
+  multiple's band and the live-count floor are tuned" — MODEL holds exactly
+  those three constants; the categoryPeers comment's "the same filter the
+  multiples use" — the two filters are the same predicate, verified
+  behaviourally (per-category peer counts match the multiples table live_n);
+  "No protocol name is ever special-cased" / "it does not use any name list" —
+  the scoring rebuild uses no name input and reproduces all 198 rows; "The
+  peer set is never empty", "the flag never changes the ranking", "the Top 10
+  is always by implied value" — all re-verified.
+- D3 (procedures that do not produce what they claim — v1.53's class): main.ts
+  header invocation matches the README's fixed command; the kit RULES.txt
+  shows the same invocation; the "Node 22.18+" claim matches competition.yaml
+  ("Node.js 22.18 or later"); "Open out/dashboard/index.html (it loads
+  ../data.js; no network)" — the page loads data.js relatively, no external URL
+  in the dashboard.
+- D4 (set-asides re-examined): the weeklyActionFor "not a generic list"
+  comment — re-examined with the sharper observation that the fallback text
+  ("do one transaction in {name} — a deposit, a swap or a vote", exactly 20
+  rows) is nearly the old Step 4 phrase ("a deposit, a borrow, a swap or a
+  vote", for all rows). It stays set aside, and the reason is now sharper too:
+  the comment describes the DESIGN (a per-category map, not one phrase for all
+  rows), and the design is exactly that — the fallback is the map's default
+  branch, not a separate generic list; it states no number, and no numerical
+  reconstruction fails. The near-identity is the same imprecision iteration 53
+  already weighed, stated more sharply — not a new fact of a different kind.
+  The age-correlation procedure warning from the brief closes the other way:
+  on the 87, raw age gives −0.0375 and log age −0.0387 — BOTH round to −0.04,
+  so the dossier's stated number does not depend on the procedure on this
+  sample (the 119 variants still differ by procedure, which is why the sample
+  must be named — and is). The README names Multichain among the 14 dead
+  tokens, and Multichain is dead (mcap 0).
+
+Cross-checks: previous iterations' scripts re-run — iter42 307/307,
+iter36b reproduces (mean Spearman median 0.380 vs radar-2 0.380 vs OLS 0.374;
+OLS coefficients flip sign across folds: change_7d and chains flip). The
+failures in the older scripts are all stale pins or checks encoding the
+overturned adjudication, not regressions: iter52 242/245 and iter53 287/290
+fail only on the three dossier-text/dashboard-size pins (38,136 B / 37,867 B /
+"Files: 3 (37867 bytes)" — superseded by this fix's +56 B, still far under
+every cap); iter49 215/216 fails only on the board-md5 pin 972120dd…
+(superseded by v1.52); iter51 223/226 fails on that pin plus two checks that
+encode the old adjudication — "token-bearing occurs exactly once" and "the
+'tested three ways' sentence still says token-bearing (settled)" — which fail
+precisely BECAUSE v1.54 fixed the sentence (it is now 0×). The audit script
+itself needed 0 fixes before its first clean run (see above).
+
+Verification: rebuild out/ twice with MAKEFUN_OUTPUT_DIR=out — both rebuilds
+byte-identical to each other (board md5 42bf7ac4…, data.js md5 73ab6189…,
+dossier md5 539b5d5a…, dossier 648,186 B ≤ 1.5 MiB, text 38,192 B < 65,536,
+dashboard source 37,923 B < 64 KB, 0 URLs in HTML attributes/CSS imports/JS,
+0 console errors); re-shoot with shots.py — all three screenshots 1440×900,
+each ≤ 512 KiB, byte-identical to remote (sha256 1-board
+5a5bc90eac445012fcfb7bef14fbc8fc37138cf1cdb552d65fa0f32ef7db4e8c,
+2-detail 6375696aa3c74ba631cf8ad7fcb9fa4262f3c5cf231faba5b7178e0bc357c132,
+3-filtered 5dcb21f07d14bcff9ecabdbab9f0b84e31bd47e7fde89176ee7adcd9f12ee9be)
+— NO screenshot upload needed (the methodology paragraph sits below the fold
+in all three shots). DOM check (check-iter54-dom.py): the new sentence renders
+in the methodology, the old wording is gone, "token-bearing" is gone from the
+whole page, 47 multiples rows, 198 board rows, legend "122 of 198", Sentora
+detail 122 rows, 0 console errors. One rebuild was accidentally run without
+MAKEFUN_OUTPUT_DIR and wrote to /output; it was removed immediately, so no
+stray output is left behind. Local commit (see below); text push via the
+GitHub connector; parent to verify remote HEAD and upload nothing.
+
 ## Iteration 53 — 2026-11-29: v1.53 — the README's own run command does not write where the README says it writes (twenty-sixth full audit)
 
 What happened: this iteration was the twenty-sixth independent confirmation
