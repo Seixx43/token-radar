@@ -1,3 +1,132 @@
+## v1.43 — 2026-11-29: the Wilson 95% intervals state their true bounds (iteration 42)
+
+What changed, and why: this iteration was the fifteenth independent confirmation audit
+the user asked for on 2026-11-29 ~06:16 WIB ("fix all the gaps first, check very
+carefully, submit only when it is perfect") — a re-audit from scratch with its own
+computations, two independent procedures wherever a number can be computed two ways, a
+re-run of the earlier iterations' own audit scripts to cross-check their fixes, and the
+two focused traces the brief asked for: (a) every held-out claim checked on all three
+splits (hash / file-order / even-odd), not just the one it was written under; (b) every
+number that only lives in an audit log, to decide whether a reader recomputing would
+need it stated. It re-tested everything settled and found one real defect, in the same
+range class as v1.37 and v1.39: a stated range whose exact value falls outside it.
+
+The defect: the `verdictFor` doc comment in `lib/model.ts` states the two bottom odds
+bands' 95% intervals as "0.15–0.28 and 0.15–0.30". Those are the 2-decimal roundings of
+the exact intervals, stated without the word "rounded". The exact standard-Wilson
+intervals (verified in Node and again in Python, high precision) are (0.1533, 0.2773)
+for the 3-years-or-more band (34 of 163) and (0.1471, 0.2966) for the no-listing-date
+band (24 of 113). The no-date lower bound 0.1471 falls below the stated 0.15 floor by
+0.0029 — a larger gap than v1.37's (0.1687 vs the stated 0.17 floor, 0.0013) and v1.39's
+(0.999140 vs the stated 0.999 ceiling, 0.00014). The procedure is pinned by the stated
+numbers themselves: only the standard Wilson interval with no continuity correction
+rounds to 0.15/0.28 and 0.15/0.30 for both bands (Wald gives 0.15–0.27 and 0.14–0.29;
+Wilson with continuity correction gives 0.15–0.28 and 0.14–0.30) — and under every
+reasonable procedure the no-date lower bound sits below 0.15 (Wilson 0.1471, Wilson-CC
+0.1434, Wald 0.1370), so the defect is not procedure-dependent. The comment gives the
+counts (34 of 163, 24 of 113), so a reader recomputing from the comment itself finds
+the contradiction — and the exact bounds are stated nowhere else in the entry, unlike
+the README's rounded odds, whose exact values the dashboard odds table shows. The
+README and the dashboard methodology state only "their 95% intervals overlap almost
+entirely" with no numbers, so no fix is needed there. The neighbouring "z = 0.08" is
+fine (exact |z| = 0.0762, pooled and unpooled, rounds to 0.08) — a single statistic,
+not a range claim. Why the earlier audits missed it: iterations 35–41 verified that
+the stated numbers were the 2-decimal roundings of the exact intervals, but none checked
+whether the exact bounds lie *inside* the stated range — the containment check v1.37
+and v1.39 applied to their own ranges.
+
+Fix (only `lib/model.ts`, one line): the comment now states the exact Wilson intervals
+at 3 decimals with widened bounds, the v1.37/v1.39 convention — "their 95% intervals,
+0.153–0.278 and 0.147–0.297, overlap almost entirely". The bounds contain the exact
+values under both the strict and the rounded reading (0.1533 ≥ 0.153, 0.2773 ≤ 0.278,
+0.1471 ≥ 0.147, 0.2966 ≤ 0.297). Stating the 4-decimal roundings instead would have
+failed the same strict test (0.153282 < 0.1533), which is why the floor is rounded down
+and the ceiling rounded up. No formula change — the board is byte-identical (md5
+972120dd…), 198 rows, verdicts 107/73/18. The dossier is byte-identical too (md5
+5160a651…): the dossier text carries only the dashboard files, not `lib/model.ts` — but
+the comment is part of the submitted repo, and previous iterations (v1.30, v1.35,
+v1.38) fixed `model.ts` comments as entry content. Screenshots are byte-identical to
+remote, no upload needed. The no-gain streak RESETS to 0 (iteration 41 found 0, this
+one found 1) — far from the playbook stop rule (3 consecutive no-gain iterations).
+Total improvements since v1.22: 19 (v1.23–v1.43).
+
+The focused trace (a) — every held-out claim on all three splits. Ordering holds in
+all six halves (round-4 odds inside the full-board bands 0.675/0.6175/0.4532/0.2086;
+the fitted no-date odds 0.2124 sits between the half-sample estimates in all three
+splits: 0.1509/0.2667, 0.2105/0.2143, 0.2034/0.2222). Half-sample odds sit inside the
+stated ranges 0.62–0.73 / 0.58–0.66 / 0.42–0.49 / 0.16–0.25 in every half. The top 10
+are the same ten protocols in all six halves with at most one adjacent swap (hash half1
+0 swaps; hash half2, file half1, even half1 swap ranks 6–7 Bittensor/BitFi; file half2,
+even half2 swap ranks 7–8 BitFi/Nonce). Spearman is inside 0.9980–0.9992 in all six
+halves under two procedures (Pearson over midranks and the d-squared formula, agreeing
+to 4 decimals). Swing stays under "up to 1.5" in all three splits under both
+definitions (half-to-full 1.1010 / 1.1010 / 0.9701; half-to-half 1.2214 / 1.1256 /
+1.4750, n≥3 rule). No held-out claim is true for one split only.
+
+The focused trace (b) — numbers that live only in audit logs. The README's rounded
+odds shift implied values by at most 0.7408% (superearn) and flip 0 verdicts — but the
+exact odds are stated in the dashboard odds table and recoverable from the README's own
+counts, so nothing needs stating. The exact hash-half1 Spearman is 0.998576 by this
+audit's computation (both procedures agree) vs 0.998578 in iterations 35/39 — a 2e-6
+difference from refitting the no-date band odds per half; both sit inside the stated
+0.9980–0.9992 range, so no statement is needed. Tokenization per band under the
+alternative null-as-0 procedure is −0.057/−0.057 for the two middle bands (vs −0.051/
+−0.062 under the skip-null procedure) — "all near zero" holds either way. The
+tokenization scope phrase ("tested three ways on the token-bearing protocols") was
+investigated and set aside: the test's sample is reconstructible from the stated age
+bands (the odds table's counts define the population per band), sample A (all protocols
+in band, skip null change_7d) reproduces the stated numbers exactly (−0.063/−0.007/
+−0.051/−0.062/+0.135), and sample D (the 119 comparables only) is undefined, as it
+must be — has-token has zero variance among the comparables.
+
+Re-verified in the same audit, all with own computations (audit-iter42.mjs, 307
+checks, 0 failures after the fix — the first run caught the Wilson defect plus 5 of
+the script's own bugs, all fixed in the script, not the dossier): the odds bands
+recompute exactly ((160, 108) = 0.675, (183, 113) = 0.6175, (139, 63) = 0.4532, (163,
+34) = 0.2086, (113, 24) = 0.2124; bottom two bands indistinguishable, z = −0.076 pooled
+and unpooled, no-date vs coin-flip z = −4.00, 79% of the 3-years-or-more band already
+have a token); the comparables are 119 with a global median of 0.2460 (sort-pick and
+quickselect agree, 0.245988); the counterfactuals stand (0.1857 / 0.1725 / 0.2138,
+Bridge 0.5567 → 0.0884 with its 2 dead tokens; smallest live market cap $48,331; Basis
+Trading largest ratio 36.17, median 0.6544; 272 protocols record a token but no market
+cap figure at all); the board rebuilds identically from an independent reimplementation
+(0 mismatches on all 198 rows; reader arithmetic from the displayed 4-decimal multiple
+and odds reproduces every implied value to the dollar, worst gap $0; verdicts
+107/73/18; top 10 as stated; no two rows share an implied value; the $1 floor never
+binds; 0 board rows use a clamped multiple; 122 of 198 rows use the global median); the
+stated verdict rule reproduces all 198 verdicts, and the sweeps hold (worth (0.4532,
+0.6175]; gas [22, 34); wait [0.2124, 0.4532)); the floor split is 138/20 with Sentora
+at $2,757,585,593; the integrity flags are 7; the live table is exactly the top 24 of
+the 119; the multiples census is 13 zero-live + 25 thin + 8 fat, 15 thin and 5 fat
+ranked, 10 thin + 3 fat with no board row; the detail-view peers reproduce 0 mismatches
+over 198 rows; the watchlist rebuilds to 60 from every checkable condition (parentProtocol
+still the only uncheckable condition); the version rule excludes exactly the 11 protocols
+on that rule alone and CommunityV3 is the one pre-token name ending in a marker without
+a space (the rule without the space requirement builds 197 rows, not 198); growth
+r = −0.08, chains +0.01, age −0.04 on the 87 listed (and +0.00 / −0.01 / −0.03 on 119
+under null→0 / null→365 / null→mean), pooled +0.02 growth, −0.03 chains, −0.05 age (two
+procedures each), OLS on 119 R² 0.14 without growth and 0.15 with it, t = −0.71 (normal
+equations and Frisch–Waugh–Lovell agree; the old 0.09 / −0.13 numbers confirmed as the
+87-listed subsample); the farm plans check out (verdict sentence gas/hold/capital
+recompute on every farm row; wait rows list exactly three triggers and the 2027-02-14
+re-check); the README's rounded odds flip 0 verdicts. Re-running the earlier
+iterations' scripts cross-checks their fixes: iteration 38's full audit re-runs 111/111,
+iteration 39's 205/205, iteration 40's 221/221, iteration 41's 206/206, and the
+iteration 36b held-out variant reproduces (mean Spearman over 4 folds median 0.380 vs
+radar-2 0.380 vs OLS 0.374). Iteration 30's script STILL FAILS its own age check
+(0.0018) — the v1.30 fix never reproduced under the null→0 procedure it claimed, and
+the v1.38 fix (naming the 87-listed sample) is the correct resolution; its other
+failures are superseded claims (pooled +0.04 → +0.02 in v1.35; OLS R² 0.09 → 0.14/0.15
+in v1.36; tokenization −0.057 vs −0.051/−0.062 is the sample-B procedure difference).
+
+Verification: `MAKEFUN_OUTPUT_DIR=out node main.ts --input <kit snapshot>` rebuilds
+clean (758 protocols, 40 on the watchlist, 198 rows scored); dossier 648,044 B, text
+37,436 chars (< 65,536); dashboard source 37,291 B (< 64 KB) with 0 URLs in HTML
+attributes, CSS or JS imports; screenshots 1440×900, each ≤ 512 KiB, byte-identical to
+remote (1-board ddcea740…, 2-detail 6f6acb1a…, 3-filtered 0b6d384b…); DOM check
+(check-iter41-dom.py) 0 console errors, 47 multiples rows, 198 board rows, legend
+"122 of 198", Sentora detail 122 rows, Polymarket Wait detail 6 steps + 2027-02-14.
+
 ## Iteration 41 — 2026-11-29: no-gain audit — every stated tier checked against the rows that use it, and every all-rows claim checked against its subset (fourteenth full audit)
 
 What happened, and why there is no v1.41: this iteration was the fourteenth independent

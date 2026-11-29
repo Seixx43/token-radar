@@ -560,7 +560,7 @@ export type FarmVerdict = 'Worth farming' | 'Farm small' | 'Wait';
  * two bands sit at 0.61 and above, the coin-flip band at 0.45, and the bottom band at 0.21.
  * The bottom band is one class, not two — the 3-years-or-more band (0.2086, 34 of 163) and the
  * no-listing-date band (0.2124, 24 of 113) are statistically indistinguishable (two-proportion
- * z = 0.08, and their 95% intervals, 0.15–0.28 and 0.15–0.30, overlap almost entirely), while
+ * z = 0.08, and their 95% intervals, 0.153–0.278 and 0.147–0.297, overlap almost entirely), while
  * both sit far from the coin-flip band (z = −4.0). So the wait line must not cut between them:
  * any line in (0.2124, 0.4532) gives the same 198 calls, and 0.30 is a round number in that
  * interval — the verdict follows the band, not the exact line. High odds and cheap gas earn a
