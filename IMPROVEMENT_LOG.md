@@ -1,3 +1,148 @@
+## Iteration 48 — 2026-11-29: no-gain audit — the per-row model values in data.js, data.js vs board.json, and the claims in vendor/makefun-board.ts (twenty-first full audit)
+
+What happened, and why there is no v1.49: this iteration was the twenty-first
+independent confirmation audit the user asked for on 2026-11-29 ~06:16 WIB ("fix all
+the gaps first, check very carefully, submit only when it is perfect") — a re-audit
+from scratch with its own computations, two independent procedures wherever a number
+can be computed two ways (including a second, Python implementation of the held-out
+re-ranking), a re-run of the earlier iterations' own audit scripts to cross-check
+their fixes, and the focused trace the brief asked for: iteration 47 traced the text
+the dashboard renders through app.js, so trace now the text that is rendered FROM
+data.js — the per-row `model` values in the board (out/board.json vs out/data.js),
+the consistency of out/data.js vs board.json, and the claims in
+vendor/makefun-board.ts (the dossier builder). It re-tested everything settled
+(audit-iter48.mjs, 287 checks, 0 failures) and found NO meaningful gap. That is
+reported honestly here, with no cosmetic change made: this is the first no-gain
+iteration since the streak reset at iteration 42 (iterations 42–47 found 1, 1, 1, 2,
+1, 4 flaws; iteration 48 found 0), so the no-gain count is now 1 of 3 toward the
+playbook stop rule. Total improvements since v1.22: still 24 (v1.23–v1.48).
+
+The focused trace — data.js, board.json and the vendor file. Every per-row `model`
+value in out/data.js was checked against out/board.json and against an independent
+rebuild from the snapshot: the 198 rows agree on every shared field (rank, slug,
+name, category, chains, TVL, 7-day change, market cap, listed date, age, implied
+value, base multiple, category live count, multiple source, launch odds, odds band,
+verdict, integrity flag, farm steps), and every row's implied value, odds, multiple
+and verdict matches the rebuild. The only difference between the two files is
+deliberate: data.js rows carry the model fields flat (no nested `model` object) and
+omit gecko_id, symbol and token_status, which the dashboard never renders; board.json
+keeps them. The data.js summary fields all reproduce: as_of 2026-11-14, floor $50M,
+model constants 0.03/1.0/5, model_version radar-4, watchlist 40 slugs (sorted, the
+snapshot's set), board 198, early 158, live 24, global multiple 0.246 over 119,
+integrity_flagged 7, and the five launch-odds bands with their exact protocol and
+no-token counts. The multiples table's 46 rows match an independent computation
+(fat 8 / thin 25 / zero-live 13; board categories 13 zero-live / 15 thin / 5 fat;
+'Used as' says "no board row in this category" for exactly the 13 live-no-board-row
+categories outside CEX; no fat category is clamped; Risk Curators reads live_n 1,
+0.246, not clamped). The live table is the top 24 of the 119 by market cap, and the
+CEX exclusion is load-bearing there too (the top 24 of all 128 live-token protocols
+including exchanges is a different list, with exchanges in it). The peers map's union
+is exactly the 119 comparables, each category's list matches the snapshot's live
+protocols in that category in market-cap order with identical fields, and the median
+of the peer ratios a detail view shows equals the row's stated multiple on all 198
+rows (Risk Curators has exactly one peer, api3 at 2.9747). The vendor file is
+byte-identical to the kit's shipped copy (md5 5ba220c2671b81b1c453350f3235adf4, both
+files). The gate's exact call, buildDossier(out, {text_max_bytes: 65536}), returns
+bytes identical to out/dossier.json, and passing main.ts's extra caps as well
+(screenshots 4 / 512 KiB, dashboard 400 files / 4 MiB) gives identical bytes — the
+caps only refuse, never shape the bytes, as the vendor header claims. The dossier
+is 648,590 B with 38,097 B of text, its three images are whole PNGs 1440x900 whose
+sha256 match the repo screenshots, data.js is mentioned in the dossier text only as
+the `<script src="../data.js">` line, and there is no http literal in index.html,
+app.css or app.js (the only URL in the entry, the DefiLlama source in data.js, is
+outside the dossier text). main.ts's caps match RULES.txt (65,536 / 4 / 524,288 /
+400 / 4,194,304). Two consecutive rebuilds are byte-identical and unchanged from
+v1.48 (board.json md5 972120dd…, data.js b40f5d16…, dossier.json 07d89759…).
+
+The two closest calls, both investigated and set aside with reasons. (1) The
+held-out top-10 parenthetical, "(the order changes by at most one adjacent swap —
+one half swaps ranks 6 and 7, two rows both near $87M)". Recomputed two ways (Node
+and an independent Python implementation, same result): hash half1 swaps nothing,
+hash half2 swaps ranks 6 and 7, file-order half1 swaps 6 and 7, file-order half2
+swaps ranks 7 and 8, even/odd half1 swaps 6 and 7, even/odd half2 swaps 7 and 8.
+So five of the six halves swap a neighbouring pair, and two of them swap 7 and 8
+(BitFi Basis $86,853,263 and Nonce Capital $85,313,779) rather than 6 and 7. This
+was already known and adjudicated: iteration 41's log records the 7/8 swaps
+explicitly and decided the parenthetical is "one real example, not a contradiction,
+since the sentence claims at most one adjacent swap and gives one real example".
+This audit adds no new fact — the recomputation confirms iteration 41's numbers
+exactly — and the example is real under every split (each split has one half
+swapping ranks 6 and 7, Bittensor dTAO $86,907,188 and BitFi Basis $86,853,263,
+both near $87M). Overturning a settled adjudication on a re-reading alone, with no
+new evidence, would be churn, not improvement; not changed. (2) The live section's
+"the board shows the market's own value for them, not a model's". The ranked board
+holds zero live-token protocols (all 198 rows record no token), so under the
+dossier's consistent use of "the board" for the ranked board, the sentence
+attributes the live table's content to the wrong surface. But it sits in the live
+section directly above the live table, the next sentence names "this table", and
+the lede already states the ranked board is all pre-token — no reader is misled
+about where the values are shown. A loose word, not a false claim; a one-word
+change would be cosmetic. Not changed. (The same "summary, not a checkable
+falsehood" reasoning iteration 38 applied to the lede.)
+
+Audit notes. The first run of audit-iter48.mjs gave 173 pass / 8 fail in Part A
+and 280 pass / 5 fail cumulative in Part B; every failure was a bug in the
+verification script itself, fixed in the script, not the dossier (the same lesson
+as iterations 30–47): the 119+11 counterfactual filter took the 16 dead tokens
+instead of the 11 exchanges with a recorded market cap (the 0.1725 it computed is
+the 119+16 value); the live/no-board-row counts were taken over the 119 (which
+exclude CEX by definition) instead of the 128; the cheap-chain farm count used
+weekly gas exactly $1 instead of non-Ethereum ($1 or $2); the verdict-step check
+demanded a gas string from Wait rows, whose step 0 carries no gas; the growth
+beta −0.0033 was asserted on the 119, where it is −0.01880 (not stated in the
+dossier) — it belongs to the 87 listed comparables, where it reproduces with
+t = −0.13; the RocketSwap expectation demanded exactly $350,000,000 where the
+snapshot holds $350,253,227 (the dossier's "$350M" is its established 3-figure
+rounding, like "$2.76B" for $2.757B); the gate-call comparison stringified a
+Uint8Array instead of comparing its bytes; and three main.ts cap checks matched
+literals that are written with underscores in the source (65_536, 524_288,
+4_194_304). After those fixes the script runs 287/287. Re-verified in the same
+audit, all with own computations: the odds bands, global median (sort-pick and
+quickselect agree, 0.245988) and category multiples; the counterfactuals 0.1857 /
+0.1725 / 0.2138 / 0.2046 and Bridge 0.5567 → 0.0884; the version rule (11
+exclusions, largest RocketSwap Anubis V2; CommunityV3 the only pre-token name
+ending in a marker with no space, on the board at rank 88); EXCHANGE_START
+redundant (board identical without it; no pre-token protocol excluded by it
+alone); NOT_A_LAUNCH load-bearing (removing Bridge adds 21 rankable, Canonical
+Bridge 15, Liquid Staking 24, Liquid Restaking 3, Restaked BTC 2, CEX 38);
+WRAPPED_WORD alone excludes 5; the line sweeps (worth 0.4532 → 20 flips, 0.6175
+→ 0, 0.62 → 53; gas 21 → 22, 22 → 0, 34 → 22; wait 0.2123 → 7, 0.2124 → 0,
+0.4532 → 24); capital tiers 162/31/5/0, holds 49/31/118, weekly gas 57/29/112;
+the Wilson intervals (0.1533, 0.2773) and (0.1471, 0.2966) inside the stated
+0.153–0.278 and 0.147–0.297; pooled z −4.5 and −4.0; the age correlation −0.04
+on the 87 listed (+0.00/−0.01/−0.03 on the 119 under the three null fillings);
+the growth regression R² 0.14/0.15 with t = −0.71 (normal equations and FWL
+agree); pooled +0.02 growth, −0.03 chains, −0.05 age (demean-and-pool and
+sums-of-squares agree); tokenization per band −0.063/−0.007/−0.051/−0.062/+0.135;
+the held-out ordering, fitted odds between half estimates, half odds inside
+0.62–0.73 / 0.58–0.66 / 0.42–0.49 / 0.16–0.25, top 10 the same ten with at most
+one adjacent swap, Spearman 0.9980–0.9992 and the swing <= 1.5 under the n≥3
+rule in all six halves; the watchlist rebuild from checkable conditions gives 60
+(40 listed + the 20 above-floor board rows, each passing every checkable
+condition); floor 138 below / 20 above; asterisk 122 of 198; the farm-step
+numbers reproduce on all 198 rows; the detail base × odds misses $1 on 26 rows
+(max deviation $0.77), as iteration 37 recorded. Cross-checks of the earlier
+iterations' scripts, re-run this iteration: iter47 246/246, iter44 237/237,
+iter43 217/217, iter42 307/307, iter41 206/206, iter39 205/205; iter46, iter45
+and iter40 each fail only on stale hardcoded size expectations from before the
+v1.44–v1.48 wording fixes (iter45/46 expect dossier text 37,594 B and dashboard
+37,325 B; iter40 expects dossier total 648,044 B and dashboard 37,291 B; the
+current values are text 38,097 B, dossier total 648,590 B and dashboard 37,828 B
+— all still far under their caps, not dossier flaws); iter38 fails only on a stale literal match
+for "or the median over all token-bearing protocols", which v1.48 reworded to the
+qualified "or the median over all live-token protocols outside the CEX category".
+
+Verification: rebuild out/ twice (MAKEFUN_OUTPUT_DIR=out), 758 protocols, 40
+watchlist, 198 rows; dossier 648,590 B, text 38,097 B (< 65,536); dashboard
+source 37,828 B (< 64 KB); 0 URLs in HTML attributes/CSS imports/JS; all three
+screenshots 1440x900, each <= 512 KiB, byte-identical to remote (md5 1-board
+ddcea740b7d3344024c79459e8a4f87f, 2-detail 6f6acb1a39066c79445d48ec0cae422e,
+3-filtered 0b6d384b70f767713524b37380665236) — NO screenshot upload needed, and no
+re-shoot was run (no text changed, so no screenshot could have changed). No
+formula change — board byte-identical to v1.19–v1.48 (md5 972120dd…), 198 rows,
+verdicts 107/73/18. No-gain count: 1 of 3 toward the playbook stop rule (the
+first no-gain iteration since the reset at iteration 42).
+
 ## v1.48 — 2026-11-29: the dashboard's own rendered text states four claims a reader cannot reproduce (iteration 47)
 
 What changed, and why: this iteration was the twentieth independent confirmation audit
