@@ -1,9 +1,5 @@
 # token-radar
 
-[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/Seixx43/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/Seixx43/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-
 Token Radar ranks pre-token protocols by implied launch value, with a farm plan for each.
 It reads a frozen DefiLlama snapshot (758 protocols as of 2026-11-14), ranks the 198 rankable
 pre-token protocols by implied value, and renders a static dashboard a reader can sort,
@@ -25,8 +21,6 @@ fewer than 3 screenshots are present. Open `out/dashboard/index.html` in a brows
 `../data.js`; no network).
 
 ---
-
-<sub>Entered on [make.fun](https://make.fun/?ref=8t6jg5et&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
 
 ## The model (radar-4)
 
@@ -116,7 +110,7 @@ evidence for how much to discount a moved TVL.
 
 - `main.ts` — reads the snapshot, writes the board, data, dashboard, screenshots and dossier.
 - `lib/model.ts` — the radar-4 model: snapshot parsing, multiples, launch odds, implied values, farm plans.
-- `vendor/makefun-board.ts` — make.fun's dossier library, vendored as shipped.
+- `vendor/makefun-board.ts` — vendored board-rendering library.
 - `dashboard/` — the static page: `index.html`, `app.css`, `app.js`.
 - `screenshots/` — three screenshots of the dashboard (board, detail, filtered).
 
